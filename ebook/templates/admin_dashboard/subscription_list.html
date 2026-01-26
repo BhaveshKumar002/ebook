@@ -1,0 +1,333 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+
+{% block content %}
+<div class="mb-8 flex items-center justify-between">
+    <div>
+        <h1 class="text-3xl font-bold text-slate-900">Subscription Plans</h1>
+        <p class="text-slate-500 mt-1">Manage membership tiers and pricing.</p>
+    </div>
+    <a href="{% url 'subscription_create' %}"
+        class="px-6 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white font-semibold rounded-lg hover:from-green-700 hover:to-emerald-700 transform hover:scale-105 transition-all duration-200 shadow-lg flex items-center gap-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        Add New Plan
+    </a>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    {% for plan in plans %}
+    <div class="bg-white rounded-xl shadow-lg border border-slate-200 p-6 hover:shadow-xl transition">
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-2xl font-bold text-slate-900">{{ plan.name }}</h3>
+            {% if plan.is_active %}
+            <span class="bg-green-100 text-green-800 text-xs px-3 py-1 rounded-full font-semibold">Active</span>
+            {% else %}
+            <span class="bg-slate-100 text-slate-600 text-xs px-3 py-1 rounded-full font-semibold">Inactive</span>
+            {% endif %}
+        </div>
+
+        <!-- Description -->
+        <p class="text-slate-600 text-sm mb-6">{{ plan.description }}</p>
+
+        <!-- Features -->
+        {% if plan.feature_list %}
+        <div class="mb-6">
+            <h4 class="text-sm font-semibold text-slate-700 mb-3">Features:</h4>
+            <ul class="space-y-2">
+                {% for feature in plan.feature_list %}
+                <li class="flex items-start gap-2 text-sm text-slate-600">
+                    <svg class="w-5 h-5 text-green-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd"
+                            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                            clip-rule="evenodd" />
+                    </svg>
+                    {{ feature }}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <!-- Pricing -->
+        <div class="border-t border-slate-200 pt-4 mb-4">
+            <h4 class="text-sm font-semibold text-slate-700 mb-3">Pricing:</h4>
+
+            <!-- Discount Badge -->
+            <!-- Discounts are now per-cycle -->
+
+            <div class="grid grid-cols-2 gap-4">
+                <!-- Monthly Price -->
+                <div class="bg-indigo-50 rounded-lg p-4 border border-indigo-200">
+                    <div class="flex justify-between items-center mb-1">
+                        <p class="text-xs text-indigo-600 font-medium">Monthly</p>
+                        {% if plan.is_monthly_discount_active %}
+                        <span class="bg-green-100 text-green-700 text-[10px] font-bold px-2 py-0.5 rounded-full">{{ plan.monthly_discount }}% OFF</span>
+                        {% endif %}
+                    </div>
+                    {% if plan.is_monthly_discount_active %}
+                    <p class="text-sm text-indigo-400 line-through">${{ plan.base_monthly_price }}</p>
+                    {% endif %}
+                    <p class="text-2xl font-bold text-indigo-900">
+                        ${{ plan.final_monthly_price }}
+                        <span class="text-sm font-normal text-indigo-600">/mo</span>
+                    </p>
+                </div>
+
+                <!-- Annual Price -->
+                <div class="bg-purple-50 rounded-lg p-4 border border-purple-200">
+                    <div class="flex justify-between items-center mb-1">
+                        <p class="text-xs text-purple-600 font-medium">Annual</p>
+                        {% if plan.is_annual_discount_active %}
+                        <span class="bg-green-100 text-green-700 text-[10px] font-bold px-2 py-0.5 rounded-full">{{ plan.annual_discount }}% OFF</span>
+                        {% endif %}
+                    </div>
+                    {% if plan.is_annual_discount_active %}
+                    <p class="text-sm text-purple-400 line-through">${{ plan.base_annual_price }}</p>
+                    {% endif %}
+                    <p class="text-2xl font-bold text-purple-900">
+                        ${{ plan.final_annual_price }}
+                        <span class="text-sm font-normal text-purple-600">/yr</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="border-t border-slate-200 pt-4 flex items-center">
+            <a href="{% url 'subscription_edit' plan.id %}"
+                class="inline-flex items-center gap-2 text-indigo-600 text-sm font-semibold hover:text-indigo-800 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+                Edit Plan
+            </a>
+
+            </a>
+
+            {% if request.user.is_superuser %}
+            <span class="text-slate-300 mx-3">|</span>
+
+            <!-- Toggle Active Button -->
+            <button type="button" 
+                onclick="openToggleModal('{{ plan.id }}', '{{ plan.name|escapejs }}', {{ plan.is_active|lower }})"
+                class="inline-flex items-center gap-1 text-sm font-semibold {% if plan.is_active %}text-amber-600 hover:text-amber-800{% else %}text-green-600 hover:text-green-800{% endif %} transition">
+                {% if plan.is_active %}
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                </svg>
+                Deactivate
+                {% else %}
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Activate
+                {% endif %}
+            </button>
+
+            <span class="text-slate-300 mx-3">|</span>
+
+            <!-- Delete Button -->
+            <button type="button"
+                onclick="openDeleteModal('{{ plan.id }}', '{{ plan.name|escapejs }}')"
+                class="inline-flex items-center gap-1 text-red-600 text-sm font-semibold hover:text-red-800 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                Delete
+            </button>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Toggle Status Modal -->
+<div id="toggleModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" onclick="closeToggleModal()"></div>
+        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+        <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                <div class="sm:flex sm:items-start">
+                    <div id="toggleIconBg" class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full sm:mx-0 sm:h-10 sm:w-10">
+                        <svg id="toggleIcon" class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"></svg>
+                    </div>
+                    <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900" id="toggleModalTitle">Confirmation</h3>
+                        <div class="mt-2">
+                            <p class="text-sm text-gray-500" id="toggleModalMessage"></p>
+                            <div class="mt-4">
+                                <label for="toggleConfirmationInput" class="block text-sm font-medium text-gray-700">
+                                    Type <span class="font-bold text-gray-900">confirm</span> to proceed:
+                                </label>
+                                <input type="text" id="toggleConfirmationInput" 
+                                    class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                                    placeholder="Type 'confirm'" oninput="checkToggleInput()">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                <a id="toggleConfirmBtn" href="#" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 text-base font-medium text-white focus:outline-none focus:ring-2 focus:ring-offset-2 sm:ml-3 sm:w-auto sm:text-sm opacity-50 cursor-not-allowed pointer-events-none">
+                    Confirm
+                </a>
+                <button type="button" onclick="closeToggleModal()" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Modal -->
+<div id="deleteModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" onclick="closeDeleteModal()"></div>
+        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+        <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                <div class="sm:flex sm:items-start">
+                    <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
+                        <svg class="h-6 w-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+                    <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900" id="deleteModalTitle">Delete Plan</h3>
+                        <div class="mt-2">
+                            <p class="text-sm text-gray-500" id="deleteModalMessage">
+                                Are you sure you want to delete this subscription plan? This action cannot be undone.
+                            </p>
+                            <div class="mt-4">
+                                <label for="deleteConfirmationInput" class="block text-sm font-medium text-gray-700">
+                                    Type <span class="font-bold text-gray-900" id="deleteTargetString"></span> to confirm:
+                                </label>
+                                <input type="text" id="deleteConfirmationInput" 
+                                    class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-red-500 focus:border-red-500 sm:text-sm"
+                                    placeholder="Type exactly as shown above" oninput="checkDeleteInput()">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                <a id="deleteConfirmBtn" href="#" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:ml-3 sm:w-auto sm:text-sm opacity-50 cursor-not-allowed pointer-events-none">
+                    Delete Plan
+                </a>
+                <button type="button" onclick="closeDeleteModal()" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Toggle Modal Functions
+    function openToggleModal(planId, planName, isActive) {
+        const modal = document.getElementById('toggleModal');
+        const title = document.getElementById('toggleModalTitle');
+        const message = document.getElementById('toggleModalMessage');
+        const confirmBtn = document.getElementById('toggleConfirmBtn');
+        const icon = document.getElementById('toggleIcon');
+        const iconBg = document.getElementById('toggleIconBg');
+        const input = document.getElementById('toggleConfirmationInput');
+        
+        const action = isActive ? 'deactivate' : 'activate';
+        
+        title.textContent = `Confirm ${action.charAt(0).toUpperCase() + action.slice(1)}`;
+        message.textContent = `Are you sure you want to ${action} the "${planName}" plan?`;
+        
+        confirmBtn.href = `/dashboard/subscriptions/${planId}/toggle/`;
+        
+        // Reset input state
+        input.value = '';
+        confirmBtn.classList.add('opacity-50', 'cursor-not-allowed', 'pointer-events-none');
+        
+        if (isActive) {
+            // Deactivate styling (Amber/Warning)
+            confirmBtn.className = confirmBtn.className.replace('bg-green-600 hover:bg-green-700', 'bg-amber-600 hover:bg-amber-700');
+            confirmBtn.classList.add('bg-amber-600', 'hover:bg-amber-700');
+            confirmBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
+            
+            iconBg.className = 'mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full sm:mx-0 sm:h-10 sm:w-10 bg-amber-100';
+            icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />';
+            icon.className = 'h-6 w-6 text-amber-600';
+        } else {
+            // Activate styling (Green/Success)
+            confirmBtn.className = confirmBtn.className.replace('bg-amber-600 hover:bg-amber-700', 'bg-green-600 hover:bg-green-700');
+            confirmBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+            confirmBtn.classList.remove('bg-amber-600', 'hover:bg-amber-700');
+            
+            iconBg.className = 'mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full sm:mx-0 sm:h-10 sm:w-10 bg-green-100';
+            icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />';
+            icon.className = 'h-6 w-6 text-green-600';
+        }
+        
+        modal.classList.remove('hidden');
+        input.focus();
+    }
+
+    function checkToggleInput() {
+        const input = document.getElementById('toggleConfirmationInput');
+        const confirmBtn = document.getElementById('toggleConfirmBtn');
+        
+        if (input.value.toLowerCase() === 'confirm') {
+            confirmBtn.classList.remove('opacity-50', 'cursor-not-allowed', 'pointer-events-none');
+        } else {
+            confirmBtn.classList.add('opacity-50', 'cursor-not-allowed', 'pointer-events-none');
+        }
+    }
+
+    function closeToggleModal() {
+        document.getElementById('toggleModal').classList.add('hidden');
+    }
+
+    // Delete Modal Functions
+    let currentDeleteString = '';
+
+    function openDeleteModal(planId, planName) {
+        const modal = document.getElementById('deleteModal');
+        const targetStringSpan = document.getElementById('deleteTargetString');
+        const confirmBtn = document.getElementById('deleteConfirmBtn');
+        const input = document.getElementById('deleteConfirmationInput');
+        
+        currentDeleteString = `DELETE ${planName} Plan`;
+        targetStringSpan.textContent = currentDeleteString;
+        confirmBtn.href = `/dashboard/subscriptions/${planId}/delete/`;
+        
+        // Reset input state
+        input.value = '';
+        confirmBtn.classList.add('opacity-50', 'cursor-not-allowed', 'pointer-events-none');
+        
+        modal.classList.remove('hidden');
+        input.focus();
+    }
+
+    function closeDeleteModal() {
+        document.getElementById('deleteModal').classList.add('hidden');
+    }
+
+    function checkDeleteInput() {
+        const input = document.getElementById('deleteConfirmationInput');
+        const confirmBtn = document.getElementById('deleteConfirmBtn');
+        
+        if (input.value === currentDeleteString) {
+            confirmBtn.classList.remove('opacity-50', 'cursor-not-allowed', 'pointer-events-none');
+        } else {
+            confirmBtn.classList.add('opacity-50', 'cursor-not-allowed', 'pointer-events-none');
+        }
+    }
+    
+    // Close modals on Escape key
+    document.addEventListener('keydown', function(event) {
+        if (event.key === "Escape") {
+            closeToggleModal();
+            closeDeleteModal();
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,18 @@
+--- Server Time: 2026-01-09 10:41:25.949891+00:00 ---
+--- Server Date: 2026-01-09 ---
+
+--- Checking Subscription ---
+Plan: PRO_PLUS
+Monthly Discount: 50% (Mode: SCHEDULED)
+Dates: 2026-01-09 to 2026-01-11
+Is Active? True
+Base Price: 7.99
+Final Price: 4.00
+
+--- Checking Book ---
+Book: The Funnies
+Discount: 20% (Mode: SCHEDULED)
+Dates: 2026-01-09 to 2026-01-10
+Is Active? True
+Base Total: 15.00
+Final Total: 12.00

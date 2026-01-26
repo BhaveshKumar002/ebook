@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin Dashboard{% endblock %}</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg transform='rotate(3 50 50)'%3E%3Crect x='10' y='10' width='80' height='80' rx='18' fill='%230284c7'/%3E%3Ctext x='50' y='68' font-family='serif' font-size='55' font-weight='bold' fill='white' text-anchor='middle'%3EB%3C/text%3E%3C/g%3E%3C/svg%3E">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Flatpickr -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 12px;
+            height: 12px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1; /* slate-300 */
+            border-radius: 9999px;
+            border: 2px solid transparent;
+            background-clip: content-box;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background-color: #94a3b8; /* slate-400 */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Custom Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse-slow {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .animate-slide-in-left {
+            animation: slideInLeft 0.4s ease-out;
+        }
+
+        .animate-pulse-slow {
+            animation: pulse-slow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        /* Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Hover Glow Effect */
+        .hover-glow {
+            transition: all 0.3s ease;
+        }
+
+        .hover-glow:hover {
+            box-shadow: 0 10px 40px rgba(99, 102, 241, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Sidebar Active Indicator */
+        .nav-active {
+            position: relative;
+        }
+
+        .nav-active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 70%;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            border-radius: 0 4px 4px 0;
+        }
+
+        /* Custom Scrollbar for Sidebar */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Mobile Menu Transition */
+        #sidebar {
+            transition: transform 0.3s ease-in-out;
+        }
+
+        /* Metric Card Gradient Backgrounds */
+        .metric-card-green {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .metric-card-indigo {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+        }
+
+        .metric-card-blue {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+
+        .metric-card-purple {
+            background: linear-gradient(135deg, #a855f7 0%, #9333ea 100%);
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-slate-50 to-slate-100 min-h-screen flex">
+
+    <!-- Sidebar -->
+    <aside
+        class="w-64 bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 text-white flex flex-col fixed h-full inset-y-0 left-0 z-50 transition-transform transform md:translate-x-0 -translate-x-full shadow-2xl"
+        id="sidebar">
+        <!-- Logo -->
+        <div class="h-16 flex items-center justify-center border-b border-slate-700/50">
+            <span class="text-xl font-bold tracking-wider">
+                BookNest <span class="gradient-text">Admin</span>
+            </span>
+        </div>
+
+        <!-- Navigation -->
+        <!-- Static Section: Dashboard & Management Header -->
+        <div class="px-4 pt-4 pb-2 space-y-1">
+            <a href="{% url 'dashboard_home' %}"
+                class="group flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-800/50 transition-all duration-200 {% if request.resolver_match.url_name == 'dashboard_home' %}bg-indigo-600 nav-active{% endif %}">
+                <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z">
+                    </path>
+                </svg>
+                <span class="font-medium">Dashboard</span>
+            </a>
+
+            <div class="pt-4 pb-2 px-4 text-xs font-bold text-slate-400 uppercase tracking-wider sticky top-0 bg-transparent z-10">Management</div>
+        </div>
+
+        <!-- Scrolling Section: Management Links -->
+        <nav class="flex-grow px-4 pb-4 space-y-1 overflow-y-auto custom-scrollbar">
+
+            <!-- Users -->
+            <a href="{% url 'dashboard_users' %}"
+                class="group flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-800/50 transition-all duration-200 {% if request.resolver_match.url_name == 'dashboard_users' %}bg-indigo-600 nav-active{% else %}text-slate-300 hover:text-white{% endif %}">
+                <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z">
+                    </path>
+                </svg>
+                <span class="font-medium">Users</span>
+            </a>
+
+            <!-- Books -->
+            <a href="{% url 'dashboard_books' %}"
+                class="group flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-800/50 transition-all duration-200 {% if request.resolver_match.url_name == 'dashboard_books' or 'book' in request.resolver_match.url_name %}bg-indigo-600 nav-active{% else %}text-slate-300 hover:text-white{% endif %}">
+                <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
+                    </path>
+                </svg>
+                <span class="font-medium">Books</span>
+            </a>
+
+            <!-- Admins (Superuser Only) -->
+            {% if request.user.is_superuser %}
+            <a href="{% url 'dashboard_admins' %}"
+                class="group flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-800/50 transition-all duration-200 {% if request.resolver_match.url_name == 'dashboard_admins' %}bg-indigo-600 nav-active{% else %}text-slate-300 hover:text-white{% endif %}">
+                <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z">
+                    </path>
+                </svg>
+                <span class="font-medium">Admins</span>
+            </a>
+            {% endif %}
+
+            <!-- Ban Appeals -->
+            <a href="{% url 'ban_appeals' %}"
+                class="group flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-800/50 transition-all duration-200 {% if request.resolver_match.url_name == 'ban_appeals' %}bg-indigo-600 nav-active{% else %}text-slate-300 hover:text-white{% endif %}">
+                <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
+                </svg>
+                <span class="font-medium">Ban Appeals</span>
+                {% if pending_appeals_count > 0 %}
+                <span class="ml-auto w-5 h-5 flex items-center justify-center bg-white text-slate-900 rounded-full text-[10px] font-bold shadow-sm">{{ pending_appeals_count }}</span>
+                {% else %}
+                <span class="ml-auto w-5 h-5 flex items-center justify-center bg-white text-slate-900 rounded-full text-[10px] font-bold shadow-sm">0</span>
+                {% endif %}
+            </a>
+
+            <!-- Subscriptions -->
+            <a href="{% url 'dashboard_subscriptions' %}"
+                class="group flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-800/50 transition-all duration-200 {% if request.resolver_match.url_name == 'dashboard_subscriptions' %}bg-indigo-600 nav-active{% else %}text-slate-300 hover:text-white{% endif %}">
+                <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z">
+                    </path>
+                </svg>
+                <span class="font-medium">Subscriptions</span>
+            </a>
+
+            <!-- Active Subscribers -->
+            <a href="{% url 'active_subscribers' %}"
+                class="group flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-800/50 transition-all duration-200 {% if request.resolver_match.url_name == 'active_subscribers' %}bg-indigo-600 nav-active{% else %}text-slate-300 hover:text-white{% endif %}">
+                <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z">
+                    </path>
+                </svg>
+                <span class="font-medium">Active Subscribers</span>
+            </a>
+
+            <!-- Super Admins (Superuser Only) -->
+            {% if request.user.is_superuser %}
+            <a href="{% url 'dashboard_super_admins' %}"
+                class="group flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-800/50 transition-all duration-200 {% if request.resolver_match.url_name == 'dashboard_super_admins' %}bg-indigo-600 nav-active{% else %}text-slate-300 hover:text-white{% endif %}">
+                <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z">
+                    </path>
+                </svg>
+                <span class="font-medium">Super Admins</span>
+            </a>
+            {% endif %}
+
+        </nav>
+
+        <!-- User Profile Section -->
+        <div class="p-4 border-t border-slate-700/50 space-y-2">
+            <div class="flex items-center gap-3 px-4 py-2 rounded-lg bg-slate-800/30">
+                {% if request.user.profile_picture %}
+                <img src="{{ request.user.profile_picture.url }}" alt="{{ request.user.username }}"
+                    class="w-10 h-10 rounded-full object-cover ring-2 ring-indigo-500">
+                {% else %}
+                <div
+                    class="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center font-bold text-sm text-white">
+                    {{ request.user.username|slice:":1"|upper }}
+                </div>
+                {% endif %}
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium text-white truncate">{{ request.user.username }}</p>
+                    <p class="text-xs text-slate-400">{% if request.user.is_superuser %}SuperAdmin{%else%}Admin{%endif%}
+                    </p>
+                </div>
+            </div>
+            <a href="{% url 'home' %}"
+                class="flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/50 transition text-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+                Back to Site
+            </a>
+        </div>
+    </aside>
+
+    <!-- Mobile Menu Button -->
+    <button id="mobileMenuBtn"
+        class="md:hidden fixed top-4 left-4 z-50 p-2 rounded-lg bg-slate-900 text-white shadow-lg">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+    </button>
+
+    <!-- Main Content -->
+    <main class="flex-grow md:ml-64 p-4 md:p-8">
+        <!-- Header & Top Bar -->
+        <div class="flex justify-between items-start mb-8">
+            <div class="flex-1">
+                {% block page_header %}{% endblock %}
+            </div>
+
+            {% if request.resolver_match.url_name != 'notification_center' %}
+            <div class="flex-shrink-0">
+                <a href="{% url 'notification_center' %}" 
+                   class="relative flex items-center justify-center w-12 h-12 bg-white rounded-full text-slate-400 border border-slate-200 shadow-sm hover:shadow-md hover:text-indigo-600 hover:border-indigo-100 hover:-translate-y-0.5 transition-all duration-300 group">
+                    <svg class="w-6 h-6 transition-transform group-hover:rotate-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    </svg>
+                    {% if recent_notifications_count > 0 %}
+                    <span class="absolute top-0 right-0 inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-red-600 border-2 border-white rounded-full -mt-1 -mr-1 shadow-sm">
+                        {{ recent_notifications_count }}
+                    </span>
+                    {% endif %}
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if messages %}
+        <div class="mb-4 space-y-2">
+            {% for message in messages %}
+            <div class="p-4 rounded-lg flex items-center justify-between {% if message.tags == 'success' %}bg-green-50 text-green-700 border border-green-200{% elif message.tags == 'error' %}bg-red-50 text-red-700 border border-red-200{% else %}bg-blue-50 text-blue-700 border border-blue-200{% endif %} animate-fade-in-up">
+                <div class="flex items-center gap-3">
+                    {% if message.tags == 'success' %}
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    {% elif message.tags == 'error' %}
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    {% else %}
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    {% endif %}
+                    <span class="font-medium">{{ message }}</span>
+                </div>
+                <button onclick="this.parentElement.remove()" class="text-current opacity-70 hover:opacity-100 transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <script>
+        // Mobile menu toggle
+        const sidebar = document.getElementById('sidebar');
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+
+        mobileMenuBtn?.addEventListener('click', () => {
+            sidebar.classList.toggle('-translate-x-full');
+        });
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth < 768) {
+                if (!sidebar.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
+                    sidebar.classList.add('-translate-x-full');
+                }
+            }
+        });
+        
+        // Initialize Flatpickr
+        document.addEventListener('DOMContentLoaded', function() {
+            flatpickr(".datepicker", {
+                enableTime: false,
+                dateFormat: "Y-m-d",
+                altInput: true,
+                altFormat: "d-m-Y",
+                disableMobile: "true", // Force custom picker even on mobile for consistency
+                minDate: "today" // Block past dates
+            });
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

@@ -1,0 +1,174 @@
+{% if new_arrivals %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-b border-slate-100">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h2 class="text-3xl font-extrabold text-slate-900 flex items-center tracking-tight">
+                <span class="w-3 h-8 bg-blue-500 rounded-lg mr-3 shadow-sm"></span>
+                Fresh Off The Press
+            </h2>
+            <p class="text-slate-500 font-medium ml-6 mt-1">The latest additions to our library</p>
+        </div>
+        <a href="{% url 'book_list' 'all' %}?sort=-created_at"
+            class="text-sm font-semibold text-brand-600 hover:text-brand-800 transition flex items-center">
+            See All <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+        </a>
+    </div>
+    <div class="flex overflow-x-auto gap-6 pb-6 scrollbar-hide">
+        {% for book in new_arrivals %}
+        {% include "books/partials/shelf_book_card.html" with book=book theme_color='blue' %}
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if budget_books %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-b border-slate-100">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h2 class="text-3xl font-extrabold text-slate-900 flex items-center tracking-tight">
+                <span class="w-3 h-8 bg-green-500 rounded-lg mr-3 shadow-sm"></span>
+                Budget Friendly Finds
+            </h2>
+            <p class="text-slate-500 font-medium ml-6 mt-1">Great reads under $10</p>
+        </div>
+        <a href="{% url 'book_list' 'all' %}?sort=price"
+            class="text-sm font-semibold text-brand-600 hover:text-brand-800 transition flex items-center">
+            See All <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+        </a>
+    </div>
+    <div class="flex overflow-x-auto gap-6 pb-6 scrollbar-hide">
+        {% for book in budget_books %}
+        {% include "books/partials/shelf_book_card.html" with book=book theme_color='green' %}
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if best_sellers %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-b border-slate-100">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h2 class="text-3xl font-extrabold text-slate-900 flex items-center tracking-tight">
+                <span class="w-3 h-8 bg-yellow-500 rounded-lg mr-3 shadow-sm"></span>
+                Best Sellers
+            </h2>
+            <p class="text-slate-500 font-medium ml-6 mt-1">The most purchased books by our community</p>
+        </div>
+        <a href="{% url 'book_list' 'trending' %}"
+            class="text-sm font-semibold text-brand-600 hover:text-brand-800 transition flex items-center">
+            See All <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+        </a>
+    </div>
+    <div class="flex overflow-x-auto gap-6 pb-6 scrollbar-hide">
+        {% for book in best_sellers %}
+        {% include "books/partials/shelf_book_card.html" with book=book theme_color='yellow' %}
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if fantasy_books %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-b border-slate-100">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h2 class="text-3xl font-extrabold text-slate-900 flex items-center tracking-tight">
+                <span class="w-3 h-8 bg-purple-500 rounded-lg mr-3 shadow-sm"></span>
+                Fantasy Worlds
+            </h2>
+            <p class="text-slate-500 font-medium ml-6 mt-1">Dragons, magic, and epic quests</p>
+        </div>
+        <a href="{% url 'category_books' 'Fantasy' %}"
+            class="text-sm font-semibold text-brand-600 hover:text-brand-800 transition flex items-center">
+            See All <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+        </a>
+    </div>
+    <div class="flex overflow-x-auto gap-6 pb-6 scrollbar-hide">
+        {% for book in fantasy_books %}
+        {% include "books/partials/shelf_book_card.html" with book=book theme_color='purple' %}
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if horror_books %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-b border-slate-100">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h2 class="text-3xl font-extrabold text-slate-900 flex items-center tracking-tight">
+                <span class="w-3 h-8 bg-red-600 rounded-lg mr-3 shadow-sm"></span>
+                Late Night Chills
+            </h2>
+            <p class="text-slate-500 font-medium ml-6 mt-1">Don't read these alone...</p>
+        </div>
+        <a href="{% url 'category_books' 'Horror' %}"
+            class="text-sm font-semibold text-brand-600 hover:text-brand-800 transition flex items-center">
+            See All <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+        </a>
+    </div>
+    <div class="flex overflow-x-auto gap-6 pb-6 scrollbar-hide">
+        {% for book in horror_books %}
+        {% include "books/partials/shelf_book_card.html" with book=book theme_color='red' %}
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if thriller_books %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-b border-slate-100">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h2 class="text-3xl font-extrabold text-slate-900 flex items-center tracking-tight">
+                <span class="w-3 h-8 bg-orange-500 rounded-lg mr-3 shadow-sm"></span>
+                Edge of Your Seat
+            </h2>
+            <p class="text-slate-500 font-medium ml-6 mt-1">High-stakes thrillers and suspense</p>
+        </div>
+        <a href="{% url 'category_books' 'Thriller' %}"
+            class="text-sm font-semibold text-brand-600 hover:text-brand-800 transition flex items-center">
+            See All <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+        </a>
+    </div>
+    <div class="flex overflow-x-auto gap-6 pb-6 scrollbar-hide">
+        {% for book in thriller_books %}
+        {% include "books/partials/shelf_book_card.html" with book=book theme_color='orange' %}
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if history_books %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-b border-slate-100">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h2 class="text-3xl font-extrabold text-slate-900 flex items-center tracking-tight">
+                <span class="w-3 h-8 bg-stone-500 rounded-lg mr-3 shadow-sm"></span>
+                Echoes of the Past
+            </h2>
+            <p class="text-slate-500 font-medium ml-6 mt-1">Historical fiction and biographies</p>
+        </div>
+        <a href="{% url 'category_books' 'History' %}"
+            class="text-sm font-semibold text-brand-600 hover:text-brand-800 transition flex items-center">
+            See All <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+        </a>
+    </div>
+    <div class="flex overflow-x-auto gap-6 pb-6 scrollbar-hide">
+        {% for book in history_books %}
+        {% include "books/partials/shelf_book_card.html" with book=book theme_color='stone' %}
+        {% endfor %}
+    </div>
+</div>
+{% endif %}

@@ -1,0 +1,136 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+
+{% block content %}
+<div class="max-w-xl mx-auto">
+    <div class="mb-8">
+        <a href="{% url 'dashboard_users' %}"
+            class="text-sm text-slate-500 hover:text-slate-900 mb-4 inline-block">&larr; Back to Users</a>
+        <h1 class="text-3xl font-bold text-slate-900">Manage Access</h1>
+        <p class="text-slate-500 mt-1">Set restriction level for <span
+                class="font-bold text-indigo-600">{{user_to_ban.username}}</span></p>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-lg border border-slate-100 overflow-hidden">
+        <div class="p-6 bg-slate-50 border-b border-slate-100">
+            <div class="flex items-center space-x-4">
+                <div
+                    class="h-12 w-12 rounded-full bg-slate-200 flex items-center justify-center text-slate-500 font-bold text-lg uppercase">
+                    {{user_to_ban.username|slice:":2"}}
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">{{user_to_ban.username}}</h3>
+                    <p class="text-xs text-slate-500">{{user_to_ban.email}}</p>
+                </div>
+                <div class="ml-auto">
+                    {% if user_to_ban.is_banned %}
+                    <span
+                        class="px-3 py-1 bg-red-100 text-red-800 rounded-full text-xs font-bold uppercase tracking-wide">Banned</span>
+                    {% else %}
+                    <span
+                        class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-bold uppercase tracking-wide">Active</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <form method="post" class="p-8">
+            {% csrf_token %}
+
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-slate-700 mb-3">Select Action</label>
+                <div class="space-y-3">
+
+                    <!-- Unban Option -->
+                    <label
+                        class="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-slate-50 transition {% if not user_to_ban.is_banned %}ring-2 ring-green-500 border-transparent bg-green-50{% endif %}">
+                        <input type="radio" name="duration" value="unban"
+                            class="h-4 w-4 text-green-600 focus:ring-green-500 border-gray-300" {% if not
+                            user_to_ban.is_banned %}checked{% endif %}>
+                        <div class="ml-3">
+                            <span class="block text-sm font-medium text-slate-900">Active (Unban)</span>
+                            <span class="block text-xs text-slate-500">User has full access to the platform.</span>
+                        </div>
+                    </label>
+
+                    <div class="relative py-2">
+                        <div class="absolute inset-0 flex items-center" aria-hidden="true">
+                            <div class="w-full border-t border-slate-200"></div>
+                        </div>
+                        <div class="relative flex justify-center">
+                            <span class="px-2 bg-white text-xs text-slate-500 uppercase font-bold tracking-wider">Or
+                                Restrict Access</span>
+                        </div>
+                    </div>
+
+                    <!-- Ban Options -->
+                    <label
+                        class="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-slate-50 transition border-red-200 hover:border-red-300">
+                        <input type="radio" name="duration" value="1_day"
+                            class="h-4 w-4 text-red-600 focus:ring-red-500 border-gray-300">
+                        <div class="ml-3">
+                            <span class="block text-sm font-medium text-red-900">Suspend for 24 Hours</span>
+                            <span class="block text-xs text-red-500">Minor violation cooldown.</span>
+                        </div>
+                    </label>
+
+                    <label
+                        class="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-slate-50 transition border-red-200 hover:border-red-300">
+                        <input type="radio" name="duration" value="3_days"
+                            class="h-4 w-4 text-red-600 focus:ring-red-500 border-gray-300">
+                        <div class="ml-3">
+                            <span class="block text-sm font-medium text-red-900">Suspend for 3 Days</span>
+                        </div>
+                    </label>
+
+                    <label
+                        class="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-slate-50 transition border-red-200 hover:border-red-300">
+                        <input type="radio" name="duration" value="1_week"
+                            class="h-4 w-4 text-red-600 focus:ring-red-500 border-gray-300">
+                        <div class="ml-3">
+                            <span class="block text-sm font-medium text-red-900">Suspend for 1 Week</span>
+                        </div>
+                    </label>
+
+                    <label
+                        class="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-slate-50 transition border-red-200 hover:border-red-300">
+                        <input type="radio" name="duration" value="forever"
+                            class="h-4 w-4 text-red-600 focus:ring-red-500 border-gray-300" {% if user_to_ban.is_banned
+                            and not user_to_ban.banned_until %}checked{% endif %}>
+                        <div class="ml-3">
+                            <span class="block text-sm font-bold text-red-900">Permanent Ban</span>
+                            <span class="block text-xs text-red-500">Indefinitely revoke access.</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Reason Field -->
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-slate-700 mb-2">Reason for Action</label>
+                <textarea name="ban_reason" rows="3" 
+                    class="w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm"
+                    placeholder="Explain why this action is being taken (visible to user)...">{{user_to_ban.ban_reason|default:''}}</textarea>
+            </div>
+
+            <!-- Confirmation Field -->
+            <div class="mb-8">
+                <label class="block text-sm font-medium text-slate-700 mb-2">Confirmation</label>
+                <div class="relative">
+                    <input type="text" name="confirm_text" 
+                        class="w-full rounded-lg border-slate-300 shadow-sm focus:border-red-500 focus:ring-red-500 text-sm pl-4 pr-12"
+                        placeholder="Type 'confirm' to proceed" required autocomplete="off">
+                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                        <span class="text-slate-400 text-xs font-mono">REQUIRED</span>
+                    </div>
+                </div>
+                <p class="mt-1 text-xs text-slate-500">To prevent accidental bans/unbans, please type <strong>confirm</strong>.</p>
+            </div>
+
+            <button type="submit"
+                class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-900 transition">
+                Save Status
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

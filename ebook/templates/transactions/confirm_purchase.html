@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirm Purchase{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto py-12 px-4 text-center">
+    <div class="bg-white p-8 rounded-2xl shadow-xl">
+        <h1 class="text-2xl font-bold mb-4">Confirm Purchase</h1>
+        <p class="mb-4 text-slate-600">You are about to buy:</p>
+        <div class="mb-8">
+            <h2 class="text-xl font-extrabold text-slate-900">{{ book.title }}</h2>
+            {% if book.discount_percentage > 0 %}
+            <div class="flex flex-col items-center">
+                 <p class="text-indigo-700 font-bold text-2xl">${{ book.final_price }}</p>
+                 <p class="text-sm text-slate-400 line-through">Original: ${{ book.price }}</p>
+                 <span class="bg-rose-100 text-rose-700 text-xs font-bold px-2 py-1 rounded mt-1">SAVE {{ book.discount_percentage }}%</span>
+            </div>
+            {% else %}
+            <p class="text-indigo-600 font-bold text-lg">${{ book.price }}</p>
+            {% endif %}
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit"
+                class="w-full bg-brand-600 text-white rounded-xl px-4 py-3 font-bold hover:bg-brand-700">
+                Confirm Secure Payment
+            </button>
+        </form>
+        <a href="{% url 'book_detail' book.id %}" class="block mt-4 text-slate-500">Cancel</a>
+    </div>
+</div>
+{% endblock %}

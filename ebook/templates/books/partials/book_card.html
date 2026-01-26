@@ -1,0 +1,44 @@
+<div
+    class="group relative bg-white p-3 rounded-xl shadow-sm hover:shadow-lg transition border border-slate-100 flex flex-col items-center text-center">
+    <div class="w-full aspect-[2/3] bg-slate-200 rounded mb-3 overflow-hidden relative">
+        {% if book.discount_percentage > 0 and book.book_type == 'PAID' %}
+        <div class="absolute top-2 right-2 bg-slate-900 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm z-10">
+            -{{ book.discount_percentage }}%
+        </div>
+        {% endif %}
+        {% if book.cover_image %}
+        <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="w-full h-full object-cover">
+        {% else %}
+        <div class="absolute inset-0 flex items-center justify-center text-4xl">📖</div>
+        {% endif %}
+        <!-- Hover Overlay -->
+        <div
+            class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+            <span class="text-white font-bold bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full">View</span>
+        </div>
+    </div>
+
+    <h3 class="font-bold text-sm text-slate-900 line-clamp-2 w-full group-hover:text-brand-600 mb-1">
+        {{ book.title }}
+    </h3>
+    <p class="text-xs text-slate-500 mb-2">{{ book.author }}</p>
+
+    <div class="mt-auto">
+        {% if book.book_type == 'FREE' %}
+        <span class="px-2 py-1 bg-green-100 text-green-800 text-xs font-bold rounded-full">FREE</span>
+        {% elif book.book_type == 'SEASONAL' %}
+        <span class="px-2 py-1 bg-amber-100 text-amber-800 text-xs font-bold rounded-full">SEASONAL</span>
+        {% else %}
+            {% if book.discount_percentage > 0 %}
+            <div class="flex items-center space-x-1.5">
+                <span class="text-xs text-slate-400 line-through decoration-slate-400/50">${{ book.price }}</span>
+                <span class="px-2 py-0.5 bg-slate-100 text-slate-800 text-xs font-bold rounded-full">${{ book.final_price }}</span>
+            </div>
+            {% else %}
+            <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs font-bold rounded-full">${{ book.price }}</span>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <a href="{% url 'book_detail' book.id %}" class="absolute inset-0"></a>
+</div>

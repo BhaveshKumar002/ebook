@@ -1,0 +1,292 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+
+{% block page_header %}
+<div>
+    <h1 class="text-4xl font-bold text-slate-900">Dashboard Overview</h1>
+    <p class="text-slate-600 mt-2">Real-time insights and performance metrics</p>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<!-- Metrics Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div
+        class="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl shadow-lg p-6 text-white transform hover:scale-105 transition-all">
+        <p class="text-sm font-medium text-white/80 mb-1">Active Users</p>
+        <p class="text-4xl font-bold mb-2">{{ active_users_count }}</p>
+        <p class="text-sm text-white/70">Online now</p>
+    </div>
+    <div
+        class="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl shadow-lg p-6 text-white transform hover:scale-105 transition-all">
+        <p class="text-sm font-medium text-white/80 mb-1">Total Users</p>
+        <p class="text-4xl font-bold mb-2">{{ total_users_count }}</p>
+        <p class="text-sm text-white/70">All registered</p>
+    </div>
+    <div
+        class="bg-gradient-to-br from-blue-500 to-cyan-600 rounded-2xl shadow-lg p-6 text-white transform hover:scale-105 transition-all">
+        <p class="text-sm font-medium text-white/80 mb-1">Total Books</p>
+        <p class="text-4xl font-bold mb-2">{{ total_books_count }}</p>
+        <p class="text-sm text-white/70">In catalog</p>
+    </div>
+    <div
+        class="bg-gradient-to-br from-purple-500 to-pink-600 rounded-2xl shadow-lg p-6 text-white transform hover:scale-105 transition-all">
+        <p class="text-sm font-medium text-white/80 mb-1">Active Subscriptions</p>
+        <p class="text-4xl font-bold mb-2">{{ active_subs_count }}</p>
+        <p class="text-sm text-white/70">Premium members</p>
+    </div>
+</div>
+
+<!-- Charts Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <!-- Active Users Chart -->
+    <div class="bg-white rounded-2xl shadow-lg p-6 border border-slate-100">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold text-slate-900">Active Users (Live)</h3>
+            <span class="flex h-3 w-3">
+                <span class="animate-ping absolute inline-flex h-3 w-3 rounded-full bg-green-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+            </span>
+        </div>
+        <div style="height: 300px;">
+            <canvas id="activeUsersChart"></canvas>
+        </div>
+        <div class="mt-4 pt-4 border-t border-slate-100 text-center">
+            <p class="text-sm text-slate-500">Currently Active: <span id="activeUserCount"
+                    class="font-bold text-green-600">{{ active_users_count }}</span></p>
+            <p class="text-xs text-slate-400 mt-1">Refreshes every 10 seconds</p>
+        </div>
+    </div>
+
+    <!-- Total Users Chart -->
+    <div class="bg-white rounded-2xl shadow-lg p-6 border border-slate-100">
+        <h3 class="text-lg font-bold text-slate-900 mb-4">Total Users (Cumulative)</h3>
+        <div style="height: 300px;">
+            <canvas id="totalUsersChart"></canvas>
+        </div>
+        <div class="mt-4 pt-4 border-t border-slate-100 flex justify-center gap-2">
+            <button onclick="updateChart('total_users', '1d')"
+                class="px-3 py-1 text-xs font-medium rounded hover:bg-slate-100 text-slate-600"
+                data-range="1d">1D</button>
+            <button onclick="updateChart('total_users', '7d')"
+                class="px-3 py-1 text-xs font-medium rounded hover:bg-slate-100 text-slate-600"
+                data-range="7d">1W</button>
+            <button onclick="updateChart('total_users', '1m')"
+                class="px-3 py-1 text-xs font-medium rounded hover:bg-slate-100 text-slate-600"
+                data-range="1m">1M</button>
+            <button onclick="updateChart('total_users', '1y')"
+                class="px-3 py-1 text-xs font-medium rounded hover:bg-slate-100 text-slate-600"
+                data-range="1y">1Y</button>
+            <button onclick="updateChart('total_users', 'max')"
+                class="px-3 py-1 text-xs font-medium rounded bg-indigo-50 text-indigo-700" data-range="max">Max</button>
+        </div>
+    </div>
+
+    <!-- Total Books Chart -->
+    <div class="bg-white rounded-2xl shadow-lg p-6 border border-slate-100">
+        <h3 class="text-lg font-bold text-slate-900 mb-4">Total Books</h3>
+        <div style="height: 300px;">
+            <canvas id="totalBooksChart"></canvas>
+        </div>
+        <div class="mt-4 pt-4 border-t border-slate-100 flex justify-center gap-2">
+            <button onclick="updateChart('books', '1d')"
+                class="px-3 py-1 text-xs font-medium rounded hover:bg-slate-100 text-slate-600"
+                data-range="1d">1D</button>
+            <button onclick="updateChart('books', '7d')"
+                class="px-3 py-1 text-xs font-medium rounded hover:bg-slate-100 text-slate-600"
+                data-range="7d">1W</button>
+            <button onclick="updateChart('books', '1m')"
+                class="px-3 py-1 text-xs font-medium rounded hover:bg-slate-100 text-slate-600"
+                data-range="1m">1M</button>
+            <button onclick="updateChart('books', '1y')"
+                class="px-3 py-1 text-xs font-medium rounded hover:bg-slate-100 text-slate-600"
+                data-range="1y">1Y</button>
+            <button onclick="updateChart('books', 'max')"
+                class="px-3 py-1 text-xs font-medium rounded bg-blue-50 text-blue-700" data-range="max">Max</button>
+        </div>
+    </div>
+
+    <!-- Active Subscriptions Chart -->
+    <div class="bg-white rounded-2xl shadow-lg p-6 border border-slate-100">
+        <h3 class="text-lg font-bold text-slate-900 mb-4">Active Subscriptions</h3>
+        <div style="height: 300px;">
+            <canvas id="activeSubsChart"></canvas>
+        </div>
+        <div class="mt-4 pt-4 border-t border-slate-100 flex justify-center gap-2">
+            <button onclick="updateChart('subscriptions', '1d')"
+                class="px-3 py-1 text-xs font-medium rounded hover:bg-slate-100 text-slate-600"
+                data-range="1d">1D</button>
+            <button onclick="updateChart('subscriptions', '7d')"
+                class="px-3 py-1 text-xs font-medium rounded hover:bg-slate-100 text-slate-600"
+                data-range="7d">1W</button>
+            <button onclick="updateChart('subscriptions', '1m')"
+                class="px-3 py-1 text-xs font-medium rounded hover:bg-slate-100 text-slate-600"
+                data-range="1m">1M</button>
+            <button onclick="updateChart('subscriptions', '1y')"
+                class="px-3 py-1 text-xs font-medium rounded hover:bg-slate-100 text-slate-600"
+                data-range="1y">1Y</button>
+            <button onclick="updateChart('subscriptions', 'max')"
+                class="px-3 py-1 text-xs font-medium rounded bg-purple-50 text-purple-700" data-range="max">Max</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    let charts = {};
+
+    window.addEventListener('load', function () {
+        // Initialize charts with default data
+        initChart('total_users', 'max');
+        initChart('books', 'max');
+        initChart('subscriptions', 'max');
+        initActiveUsersChart();
+    });
+
+    function initActiveUsersChart() {
+        const ctx = document.getElementById('activeUsersChart').getContext('2d');
+        const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+        gradient.addColorStop(0, 'rgba(16, 185, 129, 0.2)');
+        gradient.addColorStop(1, 'rgba(16, 185, 129, 0)');
+
+        charts.activeUsers = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['90s', '80s', '70s', '60s', '50s', '40s', '30s', '20s', '10s', 'Now'],
+                datasets: [{
+                    label: 'Active Users',
+                    data: [0, 0, 0, 0, 0, 0, 0, 0, 0, {{ active_users_count }}],
+                    borderColor: '#10b981',
+                    backgroundColor: gradient,
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    }
+
+    function initChart(metric, range) {
+        fetch('/dashboard/chart-data/?metric=' + metric + '&time_range=' + range)
+            .then(response => response.json())
+            .then(data => {
+                const chartData = data[metric];
+                if (!chartData) return;
+
+                const canvasId = metric === 'total_users' ? 'totalUsersChart' :
+                    metric === 'books' ? 'totalBooksChart' : 'activeSubsChart';
+
+                const ctx = document.getElementById(canvasId).getContext('2d');
+                const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+
+                let color, bgColor;
+                if (metric === 'total_users') {
+                    color = '#6366f1';
+                    bgColor = 'rgba(99, 102, 241, 0.2)';
+                } else if (metric === 'books') {
+                    color = '#3b82f6';
+                    bgColor = '#3b82f6';
+                } else {
+                    color = '#a855f7';
+                    bgColor = 'rgba(168, 85, 247, 0.2)';
+                }
+
+                gradient.addColorStop(0, bgColor);
+                gradient.addColorStop(1, bgColor.replace('0.2', '0'));
+
+                if (charts[metric]) {
+                    charts[metric].destroy();
+                }
+
+                charts[metric] = new Chart(ctx, {
+                    type: metric === 'books' ? 'bar' : 'line',
+                    data: {
+                        labels: chartData.labels,
+                        datasets: [{
+                            label: metric.replace('_', ' ').toUpperCase(),
+                            data: chartData.data,
+                            borderColor: color,
+                            backgroundColor: metric === 'books' ? color : gradient,
+                            borderWidth: 3,
+                            fill: metric !== 'books',
+                            tension: 0.4,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            borderRadius: metric === 'books' ? 8 : 0,
+                            barThickness: metric === 'books' ? 30 : undefined
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+
+                updateButtonStates(metric, range);
+            })
+            .catch(error => console.error('Error:', error));
+    }
+
+    function updateChart(metric, range) {
+        initChart(metric, range);
+    }
+
+    function updateButtonStates(metric, activeRange) {
+        const buttons = document.querySelectorAll('button[onclick*="' + metric + '"]');
+        buttons.forEach(btn => {
+            const range = btn.getAttribute('data-range');
+            if (range === activeRange) {
+                btn.classList.remove('hover:bg-slate-100', 'text-slate-600');
+                if (metric === 'total_users') {
+                    btn.classList.add('bg-indigo-50', 'text-indigo-700');
+                } else if (metric === 'books') {
+                    btn.classList.add('bg-blue-50', 'text-blue-700');
+                } else {
+                    btn.classList.add('bg-purple-50', 'text-purple-700');
+                }
+            } else {
+                btn.classList.add('hover:bg-slate-100', 'text-slate-600');
+                btn.classList.remove('bg-indigo-50', 'text-indigo-700', 'bg-blue-50', 'text-blue-700', 'bg-purple-50', 'text-purple-700');
+            }
+        });
+    }
+    function updateActiveUsers() {
+        fetch('/dashboard/live-active-users/')
+            .then(r => r.json())
+            .then(d => {
+                const countElement = document.getElementById('activeUserCount');
+                if (countElement) countElement.textContent = d.active_users_count;
+                
+                const card = document.querySelector('.bg-gradient-to-br.from-emerald-500 .text-4xl');
+                if (card) card.textContent = d.active_users_count;
+
+                if (charts.activeUsers) {
+                    const data = charts.activeUsers.data.datasets[0].data;
+                    data.shift();
+                    data.push(d.active_users_count);
+                    charts.activeUsers.update();
+                }
+            })
+            .catch(e => console.error('Error fetching active users:', e));
+    }
+
+    // Update every 10 seconds for live effect
+    setInterval(updateActiveUsers, 10000);
+</script>
+{% endblock %}

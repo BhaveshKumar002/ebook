@@ -1,0 +1,92 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+
+{% block content %}
+<div class="mb-8 flex items-center justify-between">
+    <div>
+        <h1 class="text-3xl font-bold text-slate-900">Active Subscribers</h1>
+        <p class="text-slate-500 mt-1">Real-time list of all users with active subscriptions.</p>
+    </div>
+    <div class="flex flex-wrap gap-3">
+        <div class="bg-indigo-600 text-white px-4 py-2 rounded-lg font-bold shadow-sm">
+            Total: {{ subscriptions.count }}
+        </div>
+        {% for plan in plan_counts %}
+        <div class="bg-white text-slate-600 px-4 py-2 rounded-lg font-semibold shadow-sm border border-slate-200">
+            {{ plan.plan__name }}: <span class="text-indigo-600 font-bold">{{ plan.count }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 text-xs uppercase tracking-wider">
+                    <th class="px-6 py-4 font-semibold">User</th>
+                    <th class="px-6 py-4 font-semibold">Plan</th>
+                    <th class="px-6 py-4 font-semibold">Billing Cycle</th>
+                    <th class="px-6 py-4 font-semibold">Start Date</th>
+                    <th class="px-6 py-4 font-semibold">End Date</th>
+                    <th class="px-6 py-4 font-semibold">Status</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for sub in subscriptions %}
+                <tr class="hover:bg-slate-50 transition duration-150">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-3">
+                            {% if sub.user.profile_picture %}
+                            <img class="h-8 w-8 rounded-full bg-slate-100 object-cover shadow-sm border border-slate-200" src="{{ sub.user.profile_picture.url }}" alt="{{ sub.user.username }}">
+                            {% else %}
+                            <div class="h-8 w-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white font-bold text-xs uppercase shadow-sm">
+                                {{ sub.user.username|slice:":2" }}
+                            </div>
+                            {% endif %}
+                            <div>
+                                <p class="font-medium text-slate-900">{{ sub.user.username }}</p>
+                                <p class="text-xs text-slate-500">{{ sub.user.email }}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
+                            {{ sub.plan.name }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-slate-600">
+                        {{ sub.get_billing_cycle_display }}
+                    </td>
+                    <td class="px-6 py-4 text-sm text-slate-600">
+                        {{ sub.start_date|date:"M d, Y" }}
+                    </td>
+                    <td class="px-6 py-4 text-sm text-slate-600">
+                        {{ sub.end_date|date:"M d, Y" }}
+                    </td>
+                    <td class="px-6 py-4">
+                        {% if sub.is_active %}
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                            Active
+                        </span>
+                        {% else %}
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+                            <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                            Inactive
+                        </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="px-6 py-12 text-center text-slate-500">
+                        <p class="text-lg font-medium text-slate-400 mb-1">No active subscribers found</p>
+                        <p class="text-sm">New subscriptions will appear here automatically.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

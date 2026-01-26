@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Suspended</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg transform='rotate(3 50 50)'%3E%3Crect x='10' y='10' width='80' height='80' rx='18' fill='%230284c7'/%3E%3Ctext x='50' y='68' font-family='serif' font-size='55' font-weight='bold' fill='white' text-anchor='middle'%3EB%3C/text%3E%3C/g%3E%3C/svg%3E">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            900: '#0c4a6e',
+                        },
+                        rose: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                    },
+                    animation: {
+                        'blob': 'blob 7s infinite',
+                        'fade-in-up': 'fadeInUp 0.8s ease-out forwards',
+                        'fade-in-down': 'fadeInDown 0.8s ease-out forwards',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        },
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        fadeInDown: {
+                            '0%': { opacity: '0', transform: 'translateY(-20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+
+<body class="bg-slate-50 min-h-screen flex flex-col items-center justify-center p-4 relative overflow-hidden font-sans selection:bg-rose-100 selection:text-rose-900">
+    
+    <!-- Subtle Background Ambient Blobs -->
+    <div class="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
+        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-rose-200/30 rounded-full blur-3xl animate-blob mix-blend-multiply filter opacity-70"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-indigo-200/30 rounded-full blur-3xl animate-blob animation-delay-2000 mix-blend-multiply filter opacity-70"></div>
+        <div class="absolute top-[40%] left-[40%] w-[30%] h-[30%] bg-slate-200/30 rounded-full blur-3xl animate-blob animation-delay-4000 mix-blend-multiply filter opacity-70"></div>
+    </div>
+    
+    <!-- Noise Pattern (Optional Texture) -->
+    <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjAzLDIxMywyMjUsMC40KSIvPjwvc3ZnPg==')] opacity-60 z-0"></div>
+
+    <!-- Main Content Container -->
+    <div class="relative z-10 w-full max-w-lg">
+        
+        <!-- Floating Logo -->
+        <div class="flex justify-center mb-8 animate-fade-in-down">
+            <div class="h-14 w-14 bg-white rounded-2xl flex items-center justify-center shadow-xl shadow-rose-100/50 ring-1 ring-slate-900/5 transform hover:scale-105 transition-transform duration-500">
+                <span class="text-rose-600 font-serif font-bold text-3xl">B</span>
+            </div>
+        </div>
+
+        <!-- Card -->
+        <div class="bg-white/80 backdrop-blur-xl rounded-[2rem] shadow-[0_8px_40px_rgba(0,0,0,0.06)] border border-white/60 p-8 sm:p-12 animate-fade-in-up">
+            
+            <!-- Alert Icon -->
+            <div class="flex justify-center mb-6">
+                <div class="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center relative shadow-inner">
+                    <div class="absolute inset-0 bg-red-100 rounded-full animate-ping opacity-30"></div>
+                    <svg class="w-8 h-8 text-red-500 relative z-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Header Text -->
+            <div class="text-center space-y-2 mb-8">
+                <h1 class="text-2xl sm:text-3xl font-bold text-slate-800 tracking-tight">Access Suspended</h1>
+                <p class="text-sm text-slate-500 font-medium">Account: <span class="text-slate-900 font-semibold">{{ user.username }}</span></p>
+            </div>
+            
+            {% if messages %}
+            <div class="mb-6 space-y-2">
+                {% for message in messages %}
+                <div class="p-3 text-xs font-medium rounded-xl text-center shadow-sm border {% if message.tags == 'success' %}bg-green-50 text-green-700 border-green-200{% else %}bg-amber-50 text-amber-700 border-amber-200{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Ban Reason Area -->
+            {% if user.ban_reason %}
+            <div class="bg-slate-50/80 rounded-2xl p-6 mb-8 border border-slate-100/60 shadow-inner">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 text-center">Reason for Suspension</p>
+                <p class="text-sm text-slate-700 text-center leading-relaxed font-medium">"{{ user.ban_reason }}"</p>
+            </div>
+            {% endif %}
+
+            <!-- Timer or Permanent Status -->
+            {% if banned_until %}
+            <div class="mb-8 text-center bg-white rounded-xl py-6 border border-slate-100 shadow-sm">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">Access Restored In</p>
+                <div id="countdown" class="grid grid-cols-4 gap-3 max-w-[280px] mx-auto">
+                    <div class="text-center">
+                        <span id="days" class="block text-xl font-bold text-slate-800 tabular-nums font-mono">--</span>
+                        <span class="text-[9px] text-slate-400 font-bold uppercase">Days</span>
+                    </div>
+                    <div class="text-center">
+                        <span id="hours" class="block text-xl font-bold text-slate-800 tabular-nums font-mono">--</span>
+                        <span class="text-[9px] text-slate-400 font-bold uppercase">Hrs</span>
+                    </div>
+                    <div class="text-center">
+                        <span id="minutes" class="block text-xl font-bold text-slate-800 tabular-nums font-mono">--</span>
+                        <span class="text-[9px] text-slate-400 font-bold uppercase">Mins</span>
+                    </div>
+                    <div class="text-center">
+                        <span id="seconds" class="block text-xl font-bold text-slate-800 tabular-nums font-mono">--</span>
+                        <span class="text-[9px] text-slate-400 font-bold uppercase">Secs</span>
+                    </div>
+                </div>
+            </div>
+            <script>
+                const banEnd = new Date("{{ banned_until|date:'c' }}").getTime();
+                const timer = setInterval(function() {
+                    const now = new Date().getTime();
+                    const distance = banEnd - now;
+                    if (distance < 0) {
+                        clearInterval(timer);
+                        window.location.reload();
+                        return;
+                    }
+                    document.getElementById("days").innerText = Math.floor(distance / (1000 * 60 * 60 * 24));
+                    document.getElementById("hours").innerText = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    document.getElementById("minutes").innerText = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                    document.getElementById("seconds").innerText = Math.floor((distance % (1000 * 60)) / 1000);
+                }, 1000);
+            </script>
+            {% else %}
+            <div class="text-center mb-8">
+                <span class="inline-flex items-center gap-2 px-4 py-2 bg-red-50 text-red-600 rounded-full text-xs font-bold border border-red-100">
+                    <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
+                    Permanent Ban
+                </span>
+            </div>
+            {% endif %}
+
+            <!-- Appeal Status -->
+            {% if appeal_pending %}
+            <div class="bg-indigo-50 border border-indigo-100 text-indigo-800 p-4 rounded-xl text-center mb-8 shadow-sm">
+                <div class="flex items-center justify-center gap-2 mb-1">
+                    <div class="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-pulse"></div>
+                    <p class="font-bold text-sm">Review Pending</p>
+                </div>
+                <p class="text-[11px] text-indigo-600/80">Support team is reviewing your request.</p>
+            </div>
+            {% elif appeal_rejected %}
+            <div class="bg-amber-50 border border-amber-100 text-amber-800 p-4 rounded-xl text-center mb-8 shadow-sm">
+                <p class="font-bold text-sm mb-1">Appeal Rejected</p>
+                <p class="text-[11px] text-amber-700/80">
+                    Next appeal available in: <span id="appeal-countdown" class="font-mono font-bold">{{ next_appeal_time|timeuntil }}</span>
+                </p>
+                <script>
+                     (function() {
+                        const appealEnd = new Date("{{ next_appeal_time|date:'c' }}").getTime();
+                        const el = document.getElementById('appeal-countdown');
+                        setInterval(() => {
+                            const now = new Date().getTime();
+                             const distance = appealEnd - now;
+                             if (distance < 0) { el.innerHTML = "Available Now"; window.location.reload(); return; }
+                             const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                             const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                             const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                             el.innerHTML = (days > 0 ? days + "d " : "") + hours + "h " + minutes + "m";
+                        }, 10000);
+                     })();
+                </script>
+            </div>
+            {% endif %}
+
+            <!-- Logout Button -->
+            <form method="post" action="{% url 'logout' %}?next={% url 'login' %}">
+                {% csrf_token %}
+                <button type="submit" class="w-full py-4 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-2xl transition-all shadow-xl shadow-slate-900/10 hover:shadow-2xl hover:shadow-slate-900/20 transform hover:-translate-y-0.5 active:scale-[0.99] text-sm tracking-wide">
+                    Sign Out Safely
+                </button>
+            </form>
+
+            <!-- Support Link -->
+            {% if not appeal_pending and not appeal_rejected %}
+            <div class="mt-8 text-center">
+                <button onclick="document.getElementById('appealModal').classList.remove('hidden')" class="text-xs font-semibold text-slate-400 hover:text-rose-600 transition-colors flex items-center justify-center gap-1 mx-auto group">
+                    <span>Think this is a mistake?</span>
+                    <span class="group-hover:underline">Contact Support</span>
+                </button>
+            </div>
+            {% endif %}
+            
+        </div>
+
+        <!-- Footer -->
+        <p class="text-center text-[10px] text-slate-400 mt-10 animate-fade-in font-medium opacity-60">
+            &copy; 2025 BookNest Inc. &bull; <a href="#" class="hover:text-slate-600 transition-colors">Terms of Service</a>
+        </p>
+    </div>
+
+    <!-- Appeal Modal -->
+    <div id="appealModal" class="fixed inset-0 z-50 hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <!-- Backdrop -->
+        <div class="fixed inset-0 bg-slate-900/30 backdrop-blur-sm transition-opacity opacity-0 animate-[fadeIn_0.3s_forwards]" onclick="document.getElementById('appealModal').classList.add('hidden')"></div>
+        
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all w-full max-w-md border border-slate-100 p-8 scale-95 animate-[scaleIn_0.3s_forwards]">
+                <div class="text-center mb-6">
+                    <div class="mx-auto w-12 h-12 bg-indigo-50 rounded-full flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900">Appeal Suspension</h3>
+                    <p class="text-xs text-slate-500 mt-1 max-w-xs mx-auto">Provide a valid reason for why your account should be reinstated. Our team will review this within 48 hours.</p>
+                </div>
+                
+                <form action="{% url 'appeal_ban' %}" method="post">
+                    {% csrf_token %}
+                    <div class="mb-6">
+                        <label class="sr-only">Appeal Reason</label>
+                        <textarea name="appeal_reason" rows="4" class="w-full p-4 text-sm bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all resize-none placeholder-slate-400 font-medium" placeholder="I believe my account was banned in error because..." required></textarea>
+                    </div>
+                    <div class="flex space-x-3">
+                        <button type="button" onclick="document.getElementById('appealModal').classList.add('hidden')" class="flex-1 py-3 bg-white border border-slate-200 text-slate-600 font-bold rounded-xl hover:bg-slate-50 transition-colors text-sm">Cancel</button>
+                        <button type="submit" class="flex-1 py-3 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-800 transition-colors text-sm shadow-lg shadow-slate-900/10">Submit Appeal</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <style>
+            @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+            @keyframes scaleIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        </style>
+    </div>
+
+</body>
+</html>

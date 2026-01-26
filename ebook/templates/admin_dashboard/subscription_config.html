@@ -1,0 +1,235 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+
+{% block title %}Subscription Configuration - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in-up">
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-slate-900">Subscription Configuration</h1>
+            <p class="text-slate-600 mt-2">Manage subscription plan details and pricing</p>
+        </div>
+        <a href="{% url 'dashboard_subscriptions' %}"
+            class="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 transition">
+            ← Back to Subscriptions
+        </a>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+    {% for message in messages %}
+    <div
+        class="mb-6 p-4 rounded-lg {% if message.tags == 'success' %}bg-green-50 border border-green-200 text-green-800{% else %}bg-red-50 border border-red-200 text-red-800{% endif %}">
+        {{ message }}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <!-- Configuration Form -->
+    <div class="bg-white rounded-2xl shadow-lg p-8 border border-slate-100">
+        <form method="post" id="configForm" class="space-y-6">
+            {% csrf_token %}
+
+            <!-- Plan Name -->
+            <div>
+                <label for="plan_name" class="block text-sm font-semibold text-slate-700 mb-2">
+                    Plan Name
+                </label>
+                <input type="text" name="plan_name" id="plan_name" value="{{ plan.name }}" required
+                    class="w-full px-4 py-3 rounded-lg border-2 border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition text-lg"
+                    placeholder="e.g., Pro, Pro Plus">
+            </div>
+
+            <!-- Description -->
+            <div>
+                <label for="description" class="block text-sm font-semibold text-slate-700 mb-2">
+                    Description
+                </label>
+                <textarea name="description" id="description" rows="3" required
+                    class="w-full px-4 py-3 rounded-lg border-2 border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition"
+                    placeholder="Describe the plan benefits...">{{ plan.description }}</textarea>
+            </div>
+
+            <!-- Features -->
+            <div>
+                <label for="features" class="block text-sm font-semibold text-slate-700 mb-2">
+                    Features (comma-separated)
+                </label>
+                <textarea name="features" id="features" rows="4"
+                    class="w-full px-4 py-3 rounded-lg border-2 border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition"
+                    placeholder="e.g., Unlimited Books, Subscribe to Read, No wait time">{{ plan.features }}</textarea>
+                <p class="mt-2 text-sm text-slate-500">Separate each feature with a comma</p>
+            </div>
+
+            <div class="border-t border-slate-200 pt-6"></div>
+
+            <!-- Monthly Price -->
+            <div>
+                <label for="monthly_price" class="block text-sm font-semibold text-slate-700 mb-2">
+                    Monthly Subscription Price
+                </label>
+                <div class="relative">
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 font-medium">$</span>
+                    <input type="number" name="monthly_price" id="monthly_price" step="0.01" min="0"
+                        value="{{ config.monthly_price }}" required
+                        class="w-full pl-8 pr-4 py-3 rounded-lg border-2 border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition text-lg font-semibold">
+                </div>
+                <p class="mt-2 text-sm text-slate-500">Current price: ${{ config.monthly_price }}</p>
+            </div>
+
+            <!-- Annual Price -->
+            <div>
+                <label for="annual_price" class="block text-sm font-semibold text-slate-700 mb-2">
+                    Annual Subscription Price
+                </label>
+                <div class="relative">
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 font-medium">$</span>
+                    <input type="number" name="annual_price" id="annual_price" step="0.01" min="0"
+                        value="{{ config.annual_price }}" required
+                        class="w-full pl-8 pr-4 py-3 rounded-lg border-2 border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition text-lg font-semibold">
+                </div>
+                <p class="mt-2 text-sm text-slate-500">Current price: ${{ config.annual_price }}</p>
+            </div>
+
+            <!-- Last Updated Info -->
+            {% if config.updated_at %}
+            <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+                <p class="text-sm text-slate-600">
+                    <span class="font-medium">Last updated:</span> {{ config.updated_at|date:"M d, Y g:i A" }}
+                    {% if config.updated_by %}
+                    by <span class="font-medium">{{ config.updated_by.username }}</span>
+                    {% endif %}
+                </p>
+            </div>
+            {% endif %}
+
+            <!-- Warning Box -->
+            <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                <div class="flex items-start gap-3">
+                    <svg class="w-5 h-5 text-yellow-600 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd"
+                            d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                            clip-rule="evenodd" />
+                    </svg>
+                    <div class="text-sm text-yellow-800">
+                        <p class="font-semibold mb-1">Important:</p>
+                        <p>Changing subscription configuration will affect the plan display and pricing. You will be
+                            asked to confirm before saving.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="button" onclick="showConfirmModal()"
+                class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-semibold py-4 px-6 rounded-lg hover:from-indigo-700 hover:to-purple-700 transform hover:scale-105 transition-all duration-200 shadow-lg">
+                Save Configuration
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div id="confirmModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 animate-fade-in-up">
+        <!-- Modal Header -->
+        <div class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-4 rounded-t-2xl">
+            <h3 class="text-xl font-bold">Confirm Configuration Changes</h3>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="p-6">
+            <div class="mb-4">
+                <p class="text-slate-700 font-medium mb-3">You are about to update:</p>
+                <div class="bg-slate-50 rounded-lg p-4 space-y-2 text-sm">
+                    <p><span class="font-semibold">Plan Name:</span> <span id="modal_plan_name"></span></p>
+                    <p><span class="font-semibold">Description:</span> <span id="modal_description"></span></p>
+                    <p><span class="font-semibold">Monthly Price:</span> $<span id="modal_monthly"></span></p>
+                    <p><span class="font-semibold">Annual Price:</span> $<span id="modal_annual"></span></p>
+                </div>
+            </div>
+
+            <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
+                <p class="text-red-800 text-sm font-medium">
+                    ⚠️ This will affect all new subscriptions. Type <strong>CONFIRM</strong> to proceed.
+                </p>
+            </div>
+
+            <div>
+                <label for="confirmInput" class="block text-sm font-semibold text-slate-700 mb-2">
+                    Type CONFIRM to continue:
+                </label>
+                <input type="text" id="confirmInput"
+                    class="w-full px-4 py-3 rounded-lg border-2 border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition text-lg font-mono"
+                    placeholder="CONFIRM" autocomplete="off">
+                <p id="errorMessage" class="hidden text-red-600 text-sm mt-2 font-medium">
+                    ❌ You must type "CONFIRM" exactly to proceed
+                </p>
+            </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="px-6 py-4 bg-slate-50 rounded-b-2xl flex gap-3">
+            <button type="button" onclick="closeConfirmModal()"
+                class="flex-1 px-4 py-3 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 transition font-semibold">
+                Cancel
+            </button>
+            <button type="button" onclick="submitForm()"
+                class="flex-1 px-4 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg hover:from-indigo-700 hover:to-purple-700 transition font-semibold">
+                Confirm & Save
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showConfirmModal() {
+        const planName = document.getElementById('plan_name').value;
+        const description = document.getElementById('description').value;
+        const monthlyPrice = document.getElementById('monthly_price').value;
+        const annualPrice = document.getElementById('annual_price').value;
+
+        document.getElementById('modal_plan_name').textContent = planName;
+        document.getElementById('modal_description').textContent = description.substring(0, 60) + (description.length > 60 ? '...' : '');
+        document.getElementById('modal_monthly').textContent = monthlyPrice;
+        document.getElementById('modal_annual').textContent = annualPrice;
+
+        document.getElementById('confirmModal').classList.remove('hidden');
+        document.getElementById('confirmInput').value = '';
+        document.getElementById('errorMessage').classList.add('hidden');
+        document.getElementById('confirmInput').focus();
+    }
+
+    function closeConfirmModal() {
+        document.getElementById('confirmModal').classList.add('hidden');
+    }
+
+    function submitForm() {
+        const confirmInput = document.getElementById('confirmInput').value;
+
+        if (confirmInput === 'CONFIRM') {
+            document.getElementById('configForm').submit();
+        } else {
+            document.getElementById('errorMessage').classList.remove('hidden');
+            document.getElementById('confirmInput').classList.add('border-red-500');
+            setTimeout(() => {
+                document.getElementById('confirmInput').classList.remove('border-red-500');
+            }, 2000);
+        }
+    }
+
+    // Close modal on Escape key
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            closeConfirmModal();
+        }
+    });
+
+    // Submit on Enter key in confirm input
+    document.getElementById('confirmInput')?.addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            submitForm();
+        }
+    });
+</script>
+{% endblock %}

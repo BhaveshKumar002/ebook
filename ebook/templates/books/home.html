@@ -1,0 +1,358 @@
+{% extends 'base.html' %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<!-- Immersive Hero Section -->
+<div class="relative bg-gradient-to-br from-slate-900 via-indigo-900 to-slate-900 overflow-hidden">
+    <!-- Diamond Pattern Background -->
+    <div class="absolute inset-0 opacity-10">
+        <div class="absolute inset-0"
+            style="background-image: linear-gradient(30deg, #4f46e5 12%, transparent 12.5%, transparent 87%, #4f46e5 87.5%, #4f46e5), linear-gradient(150deg, #4f46e5 12%, transparent 12.5%, transparent 87%, #4f46e5 87.5%, #4f46e5), linear-gradient(30deg, #4f46e5 12%, transparent 12.5%, transparent 87%, #4f46e5 87.5%, #4f46e5), linear-gradient(150deg, #4f46e5 12%, transparent 12.5%, transparent 87%, #4f46e5 87.5%, #4f46e5); background-size: 80px 140px; background-position: 0 0, 0 0, 40px 70px, 40px 70px;">
+        </div>
+    </div>
+
+    <div
+        class="relative max-w-7xl mx-auto py-12 md:py-20 px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between z-10">
+        <div class="md:w-1/2 mb-12 md:mb-0 text-center md:text-left">
+            <span
+                class="inline-block py-1 px-3 rounded-full bg-indigo-500/20 text-indigo-300 text-sm font-semibold tracking-wider mb-6 border border-indigo-500/30 backdrop-blur-sm">
+                WELCOME TO BOOKNEST
+            </span>
+            <h1 class="text-5xl md:text-6xl font-extrabold text-white tracking-tight leading-tight mb-6">
+                Discover your next <br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400">Great
+                    Adventure</span>
+            </h1>
+            <p class="mt-4 text-xl text-slate-300 max-w-lg mx-auto md:mx-0 leading-relaxed font-light">
+                Access thousands of free and premium books. Subscribe to unlock unlimited reading or buy your favorites
+                to keep forever.
+            </p>
+            <div
+                class="mt-10 flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 justify-center md:justify-start">
+                <a href="#free"
+                    class="bg-indigo-600 text-white px-8 py-4 rounded-full font-bold hover:bg-indigo-500 transition shadow-lg shadow-indigo-500/30 transform hover:scale-105 active:scale-95">
+                    Start Reading Free
+                </a>
+                <a href="{% url 'subscription_plans' %}"
+                    class="bg-slate-800/80 backdrop-blur-sm text-white px-8 py-4 rounded-full font-bold hover:bg-slate-700 transition border border-slate-700 transform hover:scale-105 active:scale-95">
+                    View Plans
+                </a>
+            </div>
+        </div>
+
+        <div class="md:w-1/2 flex justify-center perspective-1000 md:-mt-10">
+            <!-- 3D Card Effect -->
+            {% if featured_books %}
+            <div class="relative w-80 h-[28rem] group cursor-pointer"
+                onclick="window.location.href='{% url 'book_detail' featured_books.0.id %}';">
+                <!-- Card Glow -->
+                <div
+                    class="absolute -inset-1 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl blur opacity-25 group-hover:opacity-75 transition duration-1000 group-hover:duration-200">
+                </div>
+
+                <!-- Main Card -->
+                <div
+                    class="relative w-full h-full bg-slate-800 rounded-2xl shadow-2xl flex flex-col items-center justify-center transform group-hover:-translate-y-2 group-hover:rotate-1 transition-all duration-300 border border-slate-700 overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-br from-indigo-500/10 to-transparent"></div>
+
+                    <!-- Cover Art Placeholder -->
+                    <div
+                        class="w-48 h-64 bg-slate-700 shadow-xl rounded-lg mb-6 flex items-center justify-center relative overflow-hidden transform group-hover:scale-105 transition-transform duration-500">
+                        <div
+                            class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent z-10">
+                        </div>
+                        
+                        {% if featured_books.0.cover_image %}
+                        <img src="{{ featured_books.0.cover_image.url }}" alt="{{ featured_books.0.title }}" 
+                             class="w-full h-full object-cover shadow-sm"
+                             onerror="this.style.display='none'; document.getElementById('fb-fallback').classList.remove('hidden');">
+                        {% endif %}
+                        
+                        <!-- Fallback / No Image Cover -->
+                        <div id="fb-fallback" class="{% if featured_books.0.cover_image %}hidden{% endif %} absolute inset-0 bg-gradient-to-br from-indigo-500 to-purple-600 flex flex-col items-center justify-center p-4 text-center">
+                            <h3 class="text-white font-bold text-lg leading-tight mb-1">{{ featured_books.0.title|truncatechars:30 }}</h3>
+                            <p class="text-indigo-100 text-xs font-medium">{{ featured_books.0.author }}</p>
+                        </div>
+                    </div>
+
+                    <div class="relative z-10 text-center px-6">
+                        <h2 class="text-white font-bold text-2xl mb-1 line-clamp-1">{{featured_books.0.title}}</h2>
+                        <div class="flex items-center justify-center gap-1 mb-3">
+                            <svg class="w-4 h-4 text-amber-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+                            <span class="text-sm font-bold text-slate-200">{{ featured_books.0.average_rating|default:"0.0" }}</span>
+                            <span class="text-xs text-slate-400">({{ featured_books.0.rating_count }})</span>
+                        </div>
+                        <p class="text-indigo-400 font-medium mb-4">{{featured_books.0.author}}</p>
+                        <span
+                            class="inline-block px-4 py-1 bg-indigo-600 text-white text-xs font-bold rounded-full shadow-lg tracking-wide uppercase">Featured
+                            Book</span>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Continue Reading Section -->
+{% if reading_history %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 border-b border-slate-100">
+    <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-bold text-slate-800 flex items-center">
+            <span class="w-2 h-8 bg-indigo-500 rounded-full mr-3"></span>
+            Continue Reading
+        </h2>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+        {% for item in reading_history %}
+        <div
+            class="group bg-white rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-100 overflow-hidden flex flex-col h-full">
+            <!-- Cover Placeholder with Progress Badge -->
+            <div class="h-48 bg-indigo-50 flex items-center justify-center relative overflow-hidden">
+                <div
+                    class="w-24 h-36 bg-white shadow-md rounded transform group-hover:scale-110 transition-transform duration-300">
+                </div>
+                <div
+                    class="absolute bottom-0 left-0 right-0 bg-white/90 backdrop-blur px-3 py-2 border-t border-slate-100">
+                    <p class="text-xs font-semibold text-indigo-600">Page {{ item.last_read_page }}</p>
+                </div>
+                <!-- Removed Badge -->
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-5 flex-grow flex flex-col">
+                <h3 class="font-bold text-lg text-slate-900 group-hover:text-indigo-600 transition-colors mb-1">
+                    {{ item.book.title }}
+                </h3>
+                <div class="flex items-center mb-1">
+                    <svg class="w-3.5 h-3.5 text-amber-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+                    <span class="ml-1 text-xs font-bold text-slate-700 pt-0.5">{{ item.book.average_rating|default:"0.0" }}</span>
+                    <span class="ml-1 text-[10px] text-slate-400 font-medium pt-0.5">({{ item.book.rating_count }})</span>
+                </div>
+                <p class="text-slate-500 text-sm mb-4">by {{ item.book.author }}</p>
+
+                <div class="mt-auto">
+                    <a href="{% url 'read_book' item.book.id %}"
+                        class="block w-full text-center bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 rounded-lg transition-all shadow-md hover:shadow-lg">
+                        Continue
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Trending Section -->
+{% if trending_books %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-b border-slate-100">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h2 class="text-3xl font-extrabold text-slate-900 flex items-center tracking-tight">
+                <span class="w-3 h-8 bg-indigo-500 rounded-lg mr-3 shadow-sm"></span>
+                Stories Everyone is Talking About
+            </h2>
+            <p class="text-slate-500 font-medium ml-6 mt-1">Trending books that you can't miss</p>
+        </div>
+        <a href="{% url 'book_list' 'trending' %}"
+            class="text-sm font-semibold text-brand-600 hover:text-brand-800 transition flex items-center">
+            See All <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+        </a>
+    </div>
+    <div class="flex overflow-x-auto gap-6 pb-6 scrollbar-hide">
+        {% for book in trending_books %}
+        {% include "books/partials/shelf_book_card.html" with book=book %}
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Intense Stories Section (New) -->
+{% if intense_books %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-b border-slate-100 bg-slate-50/50">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h2 class="text-3xl font-extrabold text-slate-900 flex items-center tracking-tight">
+                <span class="w-3 h-8 bg-indigo-500 rounded-lg mr-3 shadow-sm"></span>
+                Intense Stories
+            </h2>
+            <p class="text-slate-500 font-medium ml-6 mt-1">Gripping tales that keep you on the edge</p>
+        </div>
+        <a href="{% url 'book_list' 'intense' %}"
+            class="text-sm font-semibold text-brand-600 hover:text-brand-800 transition flex items-center">
+            See All <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+        </a>
+    </div>
+    <div class="flex overflow-x-auto gap-6 pb-6 scrollbar-hide">
+        {% for book in intense_books %}
+        {% include "books/partials/shelf_book_card.html" with book=book %}
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Most Read Section -->
+{% if most_read_books %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-b border-slate-100 bg-slate-50/50">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h2 class="text-3xl font-extrabold text-slate-900 flex items-center tracking-tight">
+                <span class="w-3 h-8 bg-indigo-500 rounded-lg mr-3 shadow-sm"></span>
+                Community's Absolute Favorites
+            </h2>
+            <p class="text-slate-500 font-medium ml-6 mt-1">The most read stories on BookNest</p>
+        </div>
+        <a href="{% url 'book_list' 'most-read' %}"
+            class="text-sm font-semibold text-brand-600 hover:text-brand-800 transition flex items-center">
+            See All <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+        </a>
+    </div>
+    <div class="flex overflow-x-auto gap-6 pb-6 scrollbar-hide">
+        {% for book in most_read_books %}
+        {% include "books/partials/shelf_book_card.html" with book=book %}
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Free Books Section (Restored) -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-b border-slate-100" id="free">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h2 class="text-3xl font-extrabold text-slate-900 flex items-center tracking-tight">
+                <span class="w-3 h-8 bg-indigo-500 rounded-lg mr-3 shadow-sm"></span>
+                Adventures That Cost Nothing
+            </h2>
+            <p class="text-slate-500 font-medium ml-6 mt-1">Read these completely for free</p>
+        </div>
+        <a href="{% url 'book_list' 'free' %}"
+            class="text-sm font-semibold text-brand-600 hover:text-brand-800 transition flex items-center">
+            See All <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+        </a>
+    </div>
+    <div class="flex overflow-x-auto gap-6 pb-6 scrollbar-hide">
+        {% for book in free_books %}
+        {% include "books/partials/shelf_book_card.html" with book=book %}
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Seasonal Picks (Restored) -->
+{% if seasonal_books %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-b border-slate-100">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h2 class="text-3xl font-extrabold text-slate-900 flex items-center tracking-tight">
+                <span class="w-3 h-8 bg-indigo-500 rounded-lg mr-3 shadow-sm"></span>
+                Hand-Picked For The Holidays
+            </h2>
+            <p class="text-slate-500 font-medium ml-6 mt-1">Curated seasonal selection</p>
+        </div>
+        <a href="{% url 'book_list' 'seasonal' %}"
+            class="text-sm font-semibold text-brand-600 hover:text-brand-800 transition flex items-center">
+            See All <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+        </a>
+    </div>
+    <div class="flex overflow-x-auto gap-6 pb-6 scrollbar-hide">
+        {% for book in seasonal_books %}
+        {% include "books/partials/shelf_book_card.html" with book=book %}
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Romance Section -->
+{% if romance_books %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-b border-slate-100">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h2 class="text-3xl font-extrabold text-slate-900 flex items-center tracking-tight">
+                <span class="w-3 h-8 bg-indigo-500 rounded-lg mr-3 shadow-sm"></span>
+                Heartfelt Journeys
+            </h2>
+            <p class="text-slate-500 font-medium ml-6 mt-1">Love, drama, and emotional rollercoasters</p>
+        </div>
+        <a href="{% url 'book_list' 'romance' %}"
+            class="text-sm font-semibold text-brand-600 hover:text-brand-800 transition flex items-center">
+            See All <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+        </a>
+    </div>
+    <div class="flex overflow-x-auto gap-6 pb-6 scrollbar-hide">
+        {% for book in romance_books %}
+        {% include "books/partials/shelf_book_card.html" with book=book %}
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Sci-Fi Section -->
+{% if scifi_books %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-b border-slate-100">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h2 class="text-3xl font-extrabold text-slate-900 flex items-center tracking-tight">
+                <span class="w-3 h-8 bg-indigo-500 rounded-lg mr-3 shadow-sm"></span>
+                Future Worlds
+            </h2>
+            <p class="text-slate-500 font-medium ml-6 mt-1">Science fiction and fantasy realms</p>
+        </div>
+        <a href="{% url 'book_list' 'scifi' %}"
+            class="text-sm font-semibold text-brand-600 hover:text-brand-800 transition flex items-center">
+            See All <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+        </a>
+    </div>
+    <div class="flex overflow-x-auto gap-6 pb-6 scrollbar-hide">
+        {% for book in scifi_books %}
+        {% include "books/partials/shelf_book_card.html" with book=book %}
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Mystery Section -->
+{% if mystery_books %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-b border-slate-100">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h2 class="text-3xl font-extrabold text-slate-900 flex items-center tracking-tight">
+                <span class="w-3 h-8 bg-indigo-500 rounded-lg mr-3 shadow-sm"></span>
+                Mind Benders
+            </h2>
+            <p class="text-slate-500 font-medium ml-6 mt-1">Mystery, thrillers, and suspense</p>
+        </div>
+        <a href="{% url 'book_list' 'mystery' %}"
+            class="text-sm font-semibold text-brand-600 hover:text-brand-800 transition flex items-center">
+            See All <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+        </a>
+    </div>
+    <div class="flex overflow-x-auto gap-6 pb-6 scrollbar-hide">
+        {% for book in mystery_books %}
+        {% include "books/partials/shelf_book_card.html" with book=book %}
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% include "books/partials/home_expansion.html" %}
+
+{% endblock %}

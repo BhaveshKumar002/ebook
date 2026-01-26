@@ -1,0 +1,411 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-slate-900">User Management</h1>
+    <div class="flex flex-col sm:flex-row justify-between items-center mt-4">
+        <p class="text-slate-500">View and manage registered users.</p>
+        <form method="get" class="flex w-full sm:w-auto mt-4 sm:mt-0">
+            <input type="text" name="q" placeholder="Search users or email..." value="{{ query|default:'' }}"
+                class="w-full sm:w-64 px-4 py-2 border border-slate-300 rounded-l-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+            <button type="submit"
+                class="bg-indigo-600 text-white px-4 py-2 rounded-r-lg hover:bg-indigo-700 transition">
+                Search
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+    <table class="min-w-full divide-y divide-slate-200">
+        <thead class="bg-slate-50">
+            <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                    <a href="?sort={% if current_sort == 'username' %}-username{% else %}username{% endif %}&q={{ query|default:'' }}"
+                        class="hover:text-indigo-600 flex items-center">
+                        User
+                        {% if current_sort == 'username' %}▲
+                        {% elif current_sort == '-username' %}▼
+                        {% endif %}
+                    </a>
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Email</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                    <a href="?sort={% if current_sort == 'date_joined' %}-date_joined{% else %}date_joined{% endif %}&q={{ query|default:'' }}"
+                        class="hover:text-indigo-600 flex items-center">
+                        Joined
+                        {% if current_sort == 'date_joined' %}▲
+                        {% elif current_sort == '-date_joined' %}▼
+                        {% endif %}
+                    </a>
+                </th>
+                <th class="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">
+                    <a href="?sort={% if current_sort == 'is_active' %}-is_active{% else %}is_active{% endif %}&q={{ query|default:'' }}"
+                        class="hover:text-indigo-600 flex items-center justify-end">
+                        Status
+                        {% if current_sort == 'is_active' %}▲
+                        {% elif current_sort == '-is_active' %}▼
+                        {% endif %}
+                    </a>
+                </th>
+                {% if request.user.is_superuser %}
+                <th class="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">
+                    Actions
+                </th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-slate-200">
+            {% for user in users %}
+            <tr>
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="flex items-center">
+                        {% if user.profile_picture %}
+                        <img class="h-10 w-10 rounded-full object-cover" src="{{ user.profile_picture.url }}" alt="{{ user.username }}">
+                        {% else %}
+                        <div
+                            class="h-10 w-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 font-bold uppercase">
+                            {{ user.username|slice:":2" }}
+                        </div>
+                        {% endif %}
+                        <div class="ml-4">
+                            <div class="text-sm font-medium text-slate-900">{{ user.username }}</div>
+                            <div class="text-sm text-slate-500">
+                                {% if user.is_staff %}<span
+                                    class="text-indigo-600 font-semibold">Admin</span>{%else%}Member{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                    {{ user.email }}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                    {{ user.date_joined|date:"M d, Y" }}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-right h-full">
+                    {% if user.is_banned %}
+                    <div class="flex flex-col items-end">
+                        <button onclick="openBanModal('{{ user.id|escapejs }}', '{{ user.username|escapejs }}', 'True', '{{ user.banned_until|date:'Y-m-d' }}')"
+                            class="px-2 h-6 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800 hover:bg-red-200 transition cursor-pointer border border-transparent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 w-fit">
+                            Banned
+                        </button>
+                        <span class="text-[10px] text-red-600 font-medium mt-1">
+                            {% if user.banned_until %}
+                            {{ user.banned_until|date:"M d" }}
+                            {% else %}
+                            Permanent
+                            {% endif %}
+                        </span>
+                    </div>
+                    {% else %}
+                    <button onclick="openBanModal('{{ user.id|escapejs }}', '{{ user.username|escapejs }}', 'False', '')"
+                        class="px-2 h-6 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800 hover:bg-green-200 transition cursor-pointer border border-transparent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                        Active
+                    </button>
+                    {% endif %}
+                </td>
+                {% if request.user.is_superuser %}
+                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                    <button onclick="openPromoteModal('{{ user.id|escapejs }}', '{{ user.username|escapejs }}')"
+                        class="text-indigo-600 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 px-3 py-1 rounded transition-colors text-xs font-semibold border border-indigo-200 h-8 flex items-center justify-center whitespace-nowrap w-full">
+                        Make Admin
+                    </button>
+                </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Pagination -->
+    <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
+        <span class="text-sm text-slate-500">
+            Showing {{ users.start_index }} to {{ users.end_index }} of {{ users.paginator.count }} users
+        </span>
+
+        <div class="flex space-x-1">
+            {% if users.has_previous %}
+            <a href="?page={{ users.previous_page_number }}&q={{ query|default:'' }}&sort={{ current_sort|default:'' }}"
+                class="px-3 py-1 border border-slate-300 rounded-md text-sm font-medium text-slate-700 bg-white hover:bg-slate-50">
+                Previous
+            </a>
+            {% endif %}
+
+            {% for num in users.paginator.page_range %}
+            {% if users.paginator.num_pages > 1 %}
+            {% if num == users.number %}
+            <span class="px-3 py-1 border border-indigo-500 rounded-md text-sm font-bold text-indigo-600 bg-indigo-50">
+                {{ num }}
+            </span>
+            {% elif num > users.number|add:'-3' and num < users.number|add:'3' %} <a
+                href="?page={{ num }}&q={{ query|default:'' }}&sort={{ current_sort|default:'' }}"
+                class="px-3 py-1 border border-slate-300 rounded-md text-sm font-medium text-slate-700 bg-white hover:bg-slate-50">
+                {{ num }}
+                </a>
+                {% endif %}
+                {% endif %}
+                {% endfor %}
+
+                {% if users.has_next %}
+                <a href="?page={{ users.next_page_number }}&q={{ query|default:'' }}&sort={{ current_sort|default:'' }}"
+                    class="px-3 py-1 border border-slate-300 rounded-md text-sm font-medium text-slate-700 bg-white hover:bg-slate-50">
+                    Next
+                </a>
+                {% endif %}
+        </div>
+    </div>
+</div>
+
+
+
+<!-- Ban Management Modal -->
+<div id="banModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="fixed inset-0 bg-slate-900 bg-opacity-75 transition-opacity" onclick="closeBanModal()"></div>
+
+    <div class="flex items-center justify-center min-h-screen p-4 text-center sm:p-0">
+        <div class="relative bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-lg w-full">
+            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                <div class="sm:flex sm:items-center">
+                    <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-slate-100 sm:mx-0 sm:h-10 sm:w-10">
+                        <svg class="h-6 w-6 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                    </div>
+                    <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
+                        <h3 class="text-lg leading-6 font-medium text-slate-900" id="modal-title">
+                            Manage Access for <span id="modalUsername" class="font-bold text-indigo-600">User</span>
+                        </h3>
+                        <div class="mt-2">
+                            <form id="banForm" method="post" action="">
+                                {% csrf_token %}
+                                
+                                <!-- Unban Option (Compact) -->
+                                <div class="mb-3">
+                                    <label class="relative block cursor-pointer group">
+                                        <input type="radio" name="duration" value="unban" class="peer sr-only" onclick="toggleReason(this.value)">
+                                        <div class="p-2 bg-white border border-slate-200 rounded-xl hover:border-emerald-400 hover:bg-emerald-50 peer-checked:border-emerald-500 peer-checked:bg-emerald-50 peer-checked:ring-1 peer-checked:ring-emerald-500 transition-all flex items-center">
+                                            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 mr-3">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                            </div>
+                                            <div>
+                                                <span class="block text-sm font-bold text-emerald-900">Active (Unban)</span>
+                                                <span class="block text-xs text-emerald-600">Restore full access.</span>
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+
+                                <!-- Divider (Compact) -->
+                                <div class="relative py-1 mb-2">
+                                    <div class="absolute inset-0 flex items-center" aria-hidden="true">
+                                        <div class="w-full border-t border-slate-200"></div>
+                                    </div>
+                                    <div class="relative flex justify-center">
+                                        <span class="px-2 bg-white text-[10px] text-slate-400 uppercase font-bold tracking-wider">Or Suspend</span>
+                                    </div>
+                                </div>
+
+                                <!-- Suspension Grid (Compact) -->
+                                <div class="grid grid-cols-2 gap-2 mb-3">
+                                    <!-- 24 Hours -->
+                                    <label class="relative block cursor-pointer group">
+                                        <input type="radio" name="duration" value="1_day" class="peer sr-only" onclick="toggleReason(this.value)">
+                                        <div class="p-2 bg-white border border-slate-200 rounded-xl group-hover:border-indigo-400 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:ring-1 peer-checked:ring-indigo-600 transition-all flex items-center space-x-2">
+                                            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                            </div>
+                                            <div>
+                                                <span class="block text-sm font-semibold text-slate-900">24 Hours</span>
+                                                <span class="block text-[10px] text-slate-500">Suspension</span>
+                                            </div>
+                                        </div>
+                                    </label>
+
+                                    <!-- 3 Days -->
+                                    <label class="relative block cursor-pointer group">
+                                        <input type="radio" name="duration" value="3_days" class="peer sr-only" onclick="toggleReason(this.value)">
+                                        <div class="p-2 bg-white border border-slate-200 rounded-xl group-hover:border-indigo-400 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:ring-1 peer-checked:ring-indigo-600 transition-all flex items-center space-x-2">
+                                            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                            </div>
+                                            <div>
+                                                <span class="block text-sm font-semibold text-slate-900">3 Days</span>
+                                                <span class="block text-[10px] text-slate-500">Suspension</span>
+                                            </div>
+                                        </div>
+                                    </label>
+
+                                    <!-- 1 Week -->
+                                    <label class="relative block cursor-pointer group">
+                                        <input type="radio" name="duration" value="1_week" class="peer sr-only" onclick="toggleReason(this.value)">
+                                        <div class="p-2 bg-white border border-slate-200 rounded-xl group-hover:border-indigo-400 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:ring-1 peer-checked:ring-indigo-600 transition-all flex items-center space-x-2">
+                                            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-purple-50 flex items-center justify-center text-purple-600">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                                            </div>
+                                            <div>
+                                                <span class="block text-sm font-semibold text-slate-900">1 Week</span>
+                                                <span class="block text-[10px] text-slate-500">Suspension</span>
+                                            </div>
+                                        </div>
+                                    </label>
+
+                                    <!-- 21 Days -->
+                                    <label class="relative block cursor-pointer group">
+                                        <input type="radio" name="duration" value="21_days" class="peer sr-only" onclick="toggleReason(this.value)">
+                                        <div class="p-2 bg-white border border-slate-200 rounded-xl group-hover:border-orange-400 peer-checked:border-orange-600 peer-checked:bg-orange-50 peer-checked:ring-1 peer-checked:ring-orange-600 transition-all flex items-center space-x-2">
+                                            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-orange-50 flex items-center justify-center text-orange-600">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                            </div>
+                                            <div>
+                                                <span class="block text-sm font-semibold text-slate-900">21 Days</span>
+                                                <span class="block text-[10px] text-slate-500">Strict</span>
+                                            </div>
+                                        </div>
+                                    </label>
+
+                                    <!-- Permanent -->
+                                    <label class="relative block cursor-pointer group col-span-2">
+                                        <input type="radio" name="duration" value="forever" class="peer sr-only" onclick="toggleReason(this.value)">
+                                        <div class="p-2 bg-white border border-slate-200 rounded-xl group-hover:border-red-400 peer-checked:border-red-600 peer-checked:bg-red-50 peer-checked:ring-1 peer-checked:ring-red-600 transition-all flex items-center justify-center space-x-2">
+                                            <svg class="w-4 h-4 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+                                            <div>
+                                                <span class="block text-sm font-bold text-red-700">Permanent Ban</span>
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+
+                                <!-- Reason Field (Compact) -->
+                                <div class="mt-3" id="reasonContainer">
+                                    <label for="ban_reason" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                                        Reason
+                                    </label>
+                                    <div class="relative rounded-xl border border-slate-200 bg-slate-50 shadow-sm focus-within:ring-2 focus-within:ring-indigo-500 focus-within:border-indigo-500 focus-within:bg-white transition-all overflow-hidden">
+                                        <textarea 
+                                            name="ban_reason" 
+                                            id="ban_reason" 
+                                            rows="2" 
+                                            class="block w-full border-0 bg-transparent py-2 px-3 text-slate-900 placeholder:text-slate-400 focus:ring-0 sm:text-sm resize-none leading-relaxed" 
+                                            placeholder="Reason for action..."></textarea>
+                                    </div>
+                                    <p class="mt-1 text-[10px] text-slate-400 flex items-center">
+                                        Visible to user upon login.
+                                    </p>
+                                </div>
+
+                                <div class="mt-3 sm:flex sm:flex-row-reverse">
+                                    <button type="submit" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-slate-900 text-base font-medium text-white hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-900 sm:ml-3 sm:w-auto sm:text-sm">
+                                        Confirm Changes
+                                    </button>
+                                    <button type="button" onclick="closeBanModal()" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                                        Cancel
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Promote Confirmation Modal -->
+<div id="promoteModal" class="fixed inset-0 z-50 hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="fixed inset-0 bg-slate-900 bg-opacity-75 transition-opacity" onclick="closePromoteModal()"></div>
+    <div class="flex items-center justify-center min-h-screen p-4 text-center sm:p-0">
+        <div class="relative bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-md w-full">
+            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                <h3 class="text-lg leading-6 font-medium text-slate-900 mb-2">Promote to Admin?</h3>
+                <p class="text-sm text-slate-500 mb-4">
+                    Type <span class="font-bold text-red-600">CONFIRM</span> to promote <span id="promoteUsername" class="font-bold"></span> to Admin.
+                </p>
+                <form id="promoteForm" method="post">
+                    {% csrf_token %}
+                    <input type="text" id="promoteInput" class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none mb-4" placeholder="Type CONFIRM" onkeyup="checkPromoteInput()">
+                    <div class="flex flex-row-reverse gap-2">
+                        <button type="submit" id="promoteSubmitBtn" disabled class="w-full sm:w-auto inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed sm:text-sm">
+                            Make Admin
+                        </button>
+                        <button type="button" onclick="closePromoteModal()" class="mt-3 w-full sm:w-auto inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:text-sm">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Ban Modal Logic
+    function openBanModal(userId, username, isBanned, bannedUntil) {
+        document.getElementById('banModal').classList.remove('hidden');
+        document.getElementById('modalUsername').textContent = username;
+        const actionUrl = "{% url 'user_ban_form' 0 %}".replace('0', userId);
+        document.getElementById('banForm').action = actionUrl;
+        
+        const radios = document.getElementsByName('duration');
+        if(document.getElementsByName('ban_reason').length > 0) document.getElementsByName('ban_reason')[0].value = ''; 
+        
+        for (r of radios) r.checked = false;
+
+        let toSelect = null;
+        if (isBanned === 'True') {
+             if (!bannedUntil || bannedUntil === 'None' || bannedUntil.trim() === '') {
+                 toSelect = 'forever';
+             }
+        } else {
+             toSelect = 'unban';
+        }
+        
+        if (toSelect) {
+            for (r of radios) { if (r.value === toSelect) r.checked = true; }
+            toggleReason(toSelect);
+        } else {
+            toggleReason('other'); // Default to showing reason
+        }
+    }
+
+    function closeBanModal() {
+        document.getElementById('banModal').classList.add('hidden');
+    }
+
+    function toggleReason(value) {
+        const container = document.getElementById('reasonContainer');
+        const textarea = document.getElementsByName('ban_reason')[0];
+        if (!container || !textarea) return;
+
+        if (value === 'unban') {
+            container.style.display = 'none';
+            textarea.value = '';
+            textarea.required = false;
+        } else {
+            container.style.display = 'block';
+            textarea.required = true;
+        }
+    }
+
+    // Promote Modal Logic
+    function openPromoteModal(userId, username) {
+        document.getElementById('promoteModal').classList.remove('hidden');
+        document.getElementById('promoteUsername').textContent = username;
+        document.getElementById('promoteForm').action = "{% url 'promote_to_admin' 0 %}".replace('0', userId);
+        document.getElementById('promoteInput').value = '';
+        checkPromoteInput();
+    }
+    function closePromoteModal() {
+        document.getElementById('promoteModal').classList.add('hidden');
+    }
+    function checkPromoteInput() {
+        const input = document.getElementById('promoteInput').value;
+        const btn = document.getElementById('promoteSubmitBtn');
+        if (input === 'CONFIRM') {
+            btn.disabled = false;
+        } else {
+            btn.disabled = true;
+        }
+    }
+</script>
+{% endblock %}

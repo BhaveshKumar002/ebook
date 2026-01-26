@@ -1,0 +1,259 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+
+{% block content %}
+<div class="mb-8 flex flex-col md:flex-row justify-between items-center gap-4">
+    <div>
+        <h1 class="text-3xl font-bold text-slate-900">Book Library</h1>
+        <p class="text-slate-500 mt-1">Manage all books in the catalog.</p>
+    </div>
+
+    <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+        <form method="get" class="flex w-full md:w-auto">
+            <input type="text" name="q" placeholder="Search title, author, category..." value="{{ query|default:'' }}"
+                class="w-full md:w-64 px-4 py-2 border border-slate-300 rounded-l-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+            <button type="submit" class="bg-slate-800 text-white px-4 py-2 rounded-r-lg hover:bg-slate-700 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+            </button>
+        </form>
+        <a href="{% url 'book_create' %}"
+            class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium shadow hover:bg-indigo-700 transition flex items-center justify-center whitespace-nowrap">
+            + Add New Book
+        </a>
+    </div>
+</div>
+
+<!-- Bulk Actions Bar -->
+<div class="mb-4 bg-slate-50 border border-slate-200 rounded-lg p-4 flex flex-wrap items-center gap-3">
+    <span class="text-sm font-medium text-slate-700">Bulk Actions:</span>
+
+    <button onclick="openBulkActionModal('activate')"
+        class="px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+        </svg>
+        Activate All
+    </button>
+
+    <button onclick="openBulkActionModal('delist')"
+        class="px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 transition flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+        Delist All
+    </button>
+
+    <span class="text-xs text-slate-500 ml-auto">Total: {{ books.paginator.count }} books</span>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+    <table class="min-w-full divide-y divide-slate-200">
+        <thead class="bg-slate-50">
+            <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                    <a href="?sort={% if current_sort == 'title' %}-title{% else %}title{% endif %}&q={{ query|default:'' }}"
+                        class="hover:text-indigo-600 flex items-center">
+                        Title {% if current_sort == 'title' %}▲{% elif current_sort == '-title' %}▼{% endif %}
+                    </a>
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Category
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Type</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                    <a href="?sort={% if current_sort == 'price' %}-price{% else %}price{% endif %}&q={{ query|default:'' }}"
+                        class="hover:text-indigo-600 flex items-center">
+                        Price {% if current_sort == 'price' %}▲{% elif current_sort == '-price' %}▼{% endif %}
+                    </a>
+                </th>
+                <th class="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">Actions
+                </th>
+            </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-slate-200">
+            {% for book in books %}
+            <tr>
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="flex items-center">
+                        <div class="h-10 w-8 bg-slate-200 rounded overflow-hidden">
+                            {% if book.cover_image %}
+                            <img src="{{ book.cover_image.url }}" class="h-full w-full object-cover">
+                            {% endif %}
+                        </div>
+                        <div class="ml-4">
+                            <div class="text-sm font-medium text-slate-900">{{ book.title }}</div>
+                            <div class="text-sm text-slate-500">{{ book.author }}</div>
+                        </div>
+                    </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                    <span class="bg-slate-100 text-slate-800 px-2 py-1 rounded text-xs">{{ book.category }}</span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                    {% if book.book_type == 'FREE' %}
+                    <span class="text-green-600 font-medium">Free</span>
+                    {% elif book.book_type == 'SEASONAL' %}
+                    <span class="text-orange-600 font-medium">Seasonal</span>
+                    {% else %}
+                    <span class="text-purple-600 font-medium">Paid</span>
+                    {% endif %}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-900 font-medium">
+                    {% if book.is_discount_active %}
+                    <div class="flex flex-col">
+                        <span class="text-green-600 font-bold">${{ book.final_price }}</span>
+                        <div class="flex items-center gap-1.5 text-xs">
+                             <span class="line-through text-slate-400">${{ book.price }}</span>
+                             <span class="bg-red-100 text-red-700 font-semibold px-1 rounded text-[10px]">{{ book.discount_percentage }}% OFF</span>
+                        </div>
+                    </div>
+                    {% else %}
+                        {% if book.price == 0 %}
+                            <span class="text-slate-400 font-bold">-</span>
+                        {% else %}
+                            ${{ book.price|default:"0.00" }}
+                        {% endif %}
+                    {% endif %}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                    {% if book.is_active %}
+                    <a href="{% url 'book_toggle_active' book.id %}"
+                        class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 hover:bg-green-200 transition"
+                        title="Click to Delist">
+                        <span class="w-1.5 h-1.5 bg-green-500 rounded-full mr-1.5"></span>
+                        Active
+                    </a>
+                    {% else %}
+                    <a href="{% url 'book_toggle_active' book.id %}"
+                        class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800 hover:bg-slate-200 transition"
+                        title="Click to List">
+                        <span class="w-1.5 h-1.5 bg-slate-500 rounded-full mr-1.5"></span>
+                        Delisted
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'book_edit' book.id %}" class="text-indigo-600 hover:text-indigo-900">Edit</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Pagination -->
+    <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
+        <span class="text-sm text-slate-500">
+            Showing {{ books.start_index }} to {{ books.end_index }} of {{ books.paginator.count }} books
+        </span>
+
+        <div class="flex space-x-1">
+            {% if books.has_previous %}
+            <a href="?page={{ books.previous_page_number }}&q={{ query|default:'' }}&sort={{ current_sort|default:'' }}"
+                class="px-3 py-1 border border-slate-300 rounded-md text-sm font-medium text-slate-700 bg-white hover:bg-slate-50">
+                Previous
+            </a>
+            {% endif %}
+
+            {% for num in books.paginator.page_range %}
+            {% if books.paginator.num_pages > 1 %}
+            {% if num == books.number %}
+            <span class="px-3 py-1 border border-indigo-500 rounded-md text-sm font-bold text-indigo-600 bg-indigo-50">
+                {{ num }}
+            </span>
+            {% elif num > books.number|add:'-3' and num < books.number|add:'3' %} <a
+                href="?page={{ num }}&q={{ query|default:'' }}&sort={{ current_sort|default:'' }}"
+                class="px-3 py-1 border border-slate-300 rounded-md text-sm font-medium text-slate-700 bg-white hover:bg-slate-50">
+                {{ num }}
+                </a>
+                {% endif %}
+                {% endif %}
+                {% endfor %}
+
+                {% if books.has_next %}
+                <a href="?page={{ books.next_page_number }}&q={{ query|default:'' }}&sort={{ current_sort|default:'' }}"
+                    class="px-3 py-1 border border-slate-300 rounded-md text-sm font-medium text-slate-700 bg-white hover:bg-slate-50">
+                    Next
+                </a>
+                {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Bulk Action Confirmation Modal -->
+<div id="bulkActionModal" class="fixed inset-0 z-50 hidden" aria-labelledby="modal-title" role="dialog"
+    aria-modal="true">
+    <div class="fixed inset-0 bg-slate-900 bg-opacity-75 transition-opacity" onclick="closeBulkActionModal()"></div>
+    <div class="flex items-center justify-center min-h-screen p-4 text-center sm:p-0">
+        <div
+            class="relative bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-md w-full">
+            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                <div class="sm:flex sm:items-start">
+                    <div id="modalIcon"
+                        class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full sm:mx-0 sm:h-10 sm:w-10">
+                    </div>
+                    <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
+                        <h3 class="text-lg leading-6 font-medium text-slate-900" id="modalTitle">
+                            Confirm Action
+                        </h3>
+                        <div class="mt-2">
+                            <p class="text-sm text-slate-500" id="modalMessage">
+                                Are you sure?
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-slate-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                <form id="bulkActionForm" method="post" class="w-full sm:w-auto">
+                    {% csrf_token %}
+                    <button type="submit" id="confirmButton"
+                        class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 text-base font-medium text-white focus:outline-none sm:ml-3 sm:w-auto sm:text-sm">
+                        Confirm
+                    </button>
+                </form>
+                <button type="button" onclick="closeBulkActionModal()"
+                    class="mt-3 w-full inline-flex justify-center rounded-md border border-slate-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-slate-700 hover:bg-slate-50 focus:outline-none sm:mt-0 sm:w-auto sm:text-sm">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const bulkActions = {
+        'activate': {
+            title: 'Activate All Books',
+            message: 'This will activate ALL books in the database, making them visible to users. Are you sure?',
+            url: "{% url 'activate_all_books' %}",
+            buttonClass: 'bg-green-600 hover:bg-green-700',
+            iconClass: 'bg-green-100',
+            icon: '<svg class="h-6 w-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>'
+        },
+        'delist': {
+            title: 'Delist All Books',
+            message: 'This will DELIST ALL books in the database, hiding them from users. This is a destructive action. Are you sure?',
+            url: "{% url 'delist_all_books' %}",
+            buttonClass: 'bg-red-600 hover:bg-red-700',
+            iconClass: 'bg-red-100',
+            icon: '<svg class="h-6 w-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>'
+        }
+    };
+
+    function openBulkActionModal(action) {
+        const config = bulkActions[action];
+
+        document.getElementById('modalTitle').textContent = config.title;
+        document.getElementById('modalMessage').textContent = config.message;
+        document.getElementById('bulkActionForm').action = config.url;
+        document.getElementById('confirmButton').className = 'w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 text-base font-medium text-white focus:outline-none sm:ml-3 sm:w-auto sm:text-sm ' + config.buttonClass;
+        document.getElementById('modalIcon').className = 'mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full sm:mx-0 sm:h-10 sm:w-10 ' + config.iconClass;
+        document.getElementById('modalIcon').innerHTML = config.icon;
+
+        document.getElementById('bulkActionModal').classList.remove('hidden');
+    }
+
+    function closeBulkActionModal() {
+        document.getElementById('bulkActionModal').classList.add('hidden');
+    }
+</script>
+{% endblock %}
